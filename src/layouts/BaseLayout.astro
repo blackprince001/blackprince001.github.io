@@ -1,6 +1,4 @@
 ---
-import "@fontsource-variable/inter/standard.css";
-import "@fontsource-variable/inter/standard-italic.css";
 import "@fontsource-variable/ibm-plex-sans/standard.css";
 import "@fontsource-variable/ibm-plex-sans/standard-italic.css";
 import "../styles/global.css";
@@ -64,6 +62,7 @@ const nav = [
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="blackprince — Writing" href="/rss.xml" />
+    <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     {pageType === "article" && <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content="blackprince" />

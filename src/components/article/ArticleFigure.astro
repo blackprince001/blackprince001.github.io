@@ -97,6 +97,8 @@ const captionHtml = renderCaption(caption);
           type="button"
           data-figure-index={index}
           data-figure-full-src={full.src}
+          data-figure-width={full.attributes.width}
+          data-figure-height={full.attributes.height}
           aria-label={`Enlarge ${media.length > 1 ? `${alt} (${index + 1})` : alt}`}
         >
           <Image
@@ -115,8 +117,9 @@ const captionHtml = renderCaption(caption);
       ))}
     </div>
     {captionHtml && <figcaption set:html={captionHtml} />}
-    <dialog class="article-figure__dialog" aria-label={`${alt} image viewer`}>
-      <div class="article-figure__dialog-frame">
+    <dialog class="article-figure__dialog media-viewer" aria-label={`${alt} image viewer`}>
+      <div class="media-viewer__scrim" data-viewer-dismiss></div>
+      <div class="article-figure__dialog-frame" data-viewer-dismiss>
         <button class="article-figure__dialog-close" type="button" data-figure-close aria-label="Close image viewer">Close</button>
         {media.length > 1 && <button class="article-figure__dialog-previous" type="button" data-figure-previous aria-label="Previous image">←</button>}
         <img
@@ -134,58 +137,58 @@ const captionHtml = renderCaption(caption);
 )}
 
 <script>
+  import { createMediaViewer } from "../../lib/media-viewer";
+
   document.querySelectorAll<HTMLElement>(".article-figure").forEach((figure) => {
     if (figure.dataset.viewerReady) return;
     figure.dataset.viewerReady = "true";
 
     const dialog = figure.querySelector<HTMLDialogElement>(".article-figure__dialog");
+    const scrim = dialog?.querySelector<HTMLElement>(".media-viewer__scrim");
     const dialogImage = figure.querySelector<HTMLImageElement>("[data-figure-dialog-image]");
     const triggers = Array.from(figure.querySelectorAll<HTMLButtonElement>("[data-figure-index]"));
     const count = figure.querySelector<HTMLElement>("[data-figure-count]");
-    if (!dialog || !dialogImage || triggers.length === 0) return;
+    if (!dialog || !scrim || !dialogImage || triggers.length === 0) return;
 
     let activeIndex = 0;
     let opener: HTMLButtonElement | null = null;
+    const viewer = createMediaViewer({
+      dialog,
+      scrim,
+      getMedia: () => dialogImage,
+      getSource: () => triggers[activeIndex].querySelector("img"),
+    });
+
     const showImage = (index: number) => {
       activeIndex = (index + triggers.length) % triggers.length;
-      const image = triggers[activeIndex].querySelector<HTMLImageElement>("img");
+      const trigger = triggers[activeIndex];
+      const image = trigger.querySelector<HTMLImageElement>("img");
       if (!image) return;
-      dialogImage.src = triggers[activeIndex].dataset.figureFullSrc || image.currentSrc || image.src;
+      const fullSrc = trigger.dataset.figureFullSrc || image.currentSrc || image.src;
+      if (trigger.dataset.figureWidth) dialogImage.width = Number(trigger.dataset.figureWidth);
+      if (trigger.dataset.figureHeight) dialogImage.height = Number(trigger.dataset.figureHeight);
+      // Start from the thumbnail the browser already has, then swap in the full size.
+      dialogImage.src = image.currentSrc || image.src;
       dialogImage.alt = image.alt;
-      if (count) count.textContent = `${activeIndex + 1} / ${triggers.length}`;
-    };
-    const open = (trigger: HTMLButtonElement, index: number) => {
-      opener = trigger;
-      const sourceImage = trigger.querySelector<HTMLImageElement>("img");
-      const reveal = () => {
-        showImage(index);
-        dialog.showModal();
-      };
-
-      if (document.startViewTransition && sourceImage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        sourceImage.style.viewTransitionName = "article-figure-expand";
-        const transition = document.startViewTransition(() => {
-          reveal();
-          sourceImage.style.viewTransitionName = "";
-          dialogImage.style.viewTransitionName = "article-figure-expand";
-        });
-        transition.finished.finally(() => {
-          sourceImage.style.viewTransitionName = "";
-          dialogImage.style.viewTransitionName = "";
-        });
-      } else {
-        reveal();
+      if (fullSrc !== dialogImage.src) {
+        const full = new Image();
+        full.onload = () => { if (triggers[activeIndex] === trigger) dialogImage.src = fullSrc; };
+        full.src = fullSrc;
       }
+      if (count) count.textContent = `${activeIndex + 1} / ${triggers.length}`;
+      viewer.syncSource();
     };
 
-    triggers.forEach((trigger, index) => trigger.addEventListener("click", () => open(trigger, index)));
-    dialog.querySelector<HTMLButtonElement>("[data-figure-close]")?.addEventListener("click", () => dialog.close());
+    triggers.forEach((trigger, index) => trigger.addEventListener("click", () => {
+      opener = trigger;
+      showImage(index);
+      viewer.open();
+    }));
+    dialog.querySelector<HTMLButtonElement>("[data-figure-close]")?.addEventListener("click", viewer.close);
     dialog.querySelector<HTMLButtonElement>("[data-figure-previous]")?.addEventListener("click", () => showImage(activeIndex - 1));
     dialog.querySelector<HTMLButtonElement>("[data-figure-next]")?.addEventListener("click", () => showImage(activeIndex + 1));
-    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener("close", () => opener?.focus());
     dialog.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") dialog.close();
       if (event.key === "ArrowLeft") showImage(activeIndex - 1);
       if (event.key === "ArrowRight") showImage(activeIndex + 1);
     });
