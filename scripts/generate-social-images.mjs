@@ -27,11 +27,19 @@ const COLORS = {
 const NAME = "Prince Kwabena Appiah Boadu";
 const TEXT_WIDTH = WIDTH - 2 * 64;
 const EXCERPT_LENGTH = 460;
-const BLUR_STEPS = [
-  { top: 495, sigma: 1.5 },
-  { top: 530, sigma: 3 },
-  { top: 565, sigma: 6 },
-];
+const BLUR_STEPS = {
+  post: [
+    { top: 495, sigma: 1.5 },
+    { top: 530, sigma: 3 },
+    { top: 565, sigma: 6 },
+  ],
+  // Lower and stronger, so the big word stays easy to read.
+  cover: [
+    { top: 500, sigma: 3 },
+    { top: 530, sigma: 7 },
+    { top: 560, sigma: 14 },
+  ],
+};
 
 const homeCard = {
   layout: "cover",
@@ -213,10 +221,10 @@ function getExcerpt(source) {
   return readable.length <= EXCERPT_LENGTH ? readable : readable.slice(0, readable.lastIndexOf(" ", EXCERPT_LENGTH));
 }
 
-// Text blurs more the closer it gets to the bottom edge, like articles on the site.
-async function blurBottom(svg) {
+// The card blurs more the closer it gets to the bottom edge, like articles on the site.
+async function blurBottom(svg, steps) {
   const base = await sharp(Buffer.from(svg)).png().toBuffer();
-  const layers = await Promise.all(BLUR_STEPS.map(async ({ top, sigma }) => {
+  const layers = await Promise.all(steps.map(async ({ top, sigma }) => {
     const height = HEIGHT - top;
     const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}"><linearGradient id="m" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/></linearGradient><rect width="100%" height="100%" fill="url(#m)"/></svg>`);
     const blurred = await sharp(base).removeAlpha().blur(sigma).toBuffer();
@@ -286,7 +294,8 @@ async function generate() {
     });
     const destination = path.join(OUTPUT_ROOT, card.file);
     await fs.mkdir(path.dirname(destination), { recursive: true });
-    const image = card.layout === "post" ? await blurBottom(svg) : sharp(Buffer.from(svg));
+    const steps = BLUR_STEPS[card.layout];
+    const image = steps ? await blurBottom(svg, steps) : sharp(Buffer.from(svg));
     await image
       .png({ compressionLevel: 9, palette: true, quality: 92 })
       .toFile(destination);
