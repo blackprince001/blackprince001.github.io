@@ -1,0 +1,116 @@
+---
+// Desktop only: the site as a stack of pages. The open page lies on top. Pages before it
+// show their edges on the left, pages after it on the right, and each one further down shows less.
+interface Props {
+  pages: { label: string; href: string }[];
+  pathname: string;
+  /** Posts keep notes in their margins, so they only show the pages above them. */
+  parentsOnly?: boolean;
+}
+
+const { pages, pathname, parentsOnly = false } = Astro.props;
+const current = pages.findIndex(({ href }) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+const isMainPage = pages[current]?.href === pathname;
+const before = current < 0 ? [] : pages.slice(0, isMainPage ? current : current + 1);
+const after = current < 0 || parentsOnly ? [] : pages.slice(current + 1);
+// How much of each page shows, nearest first.
+const widths = [2.5, 2.125, 1.8125, 1.5625, 1.375, 1.25];
+const sides = [
+  { side: "left", strips: before.map((page, index) => ({ ...page, depth: before.length - 1 - index })) },
+  { side: "right", strips: after.map((page, depth) => ({ ...page, depth })) },
+].filter(({ strips }) => strips.length > 0);
+const total = (count: number) => widths.slice(0, count).reduce((sum, width) => sum + width, 0);
+// Narrow windows have no spare margin, so the page moves in to make room for the strips.
+const room = `@media (min-width: 60.001rem) and (max-width: 83.999rem) { body { padding-left: ${total(before.length)}rem; padding-right: ${total(after.length)}rem; } }`;
+---
+
+{sides.length > 0 && !parentsOnly && <style is:inline set:html={room}></style>}
+
+{sides.length > 0 && (
+  <nav class="book-nav" aria-label="Pages" data-parents-only={parentsOnly ? "" : undefined}>
+    {sides.map(({ side, strips }) => (
+      <div class="book-nav__side" data-side={side}>
+        {strips.map(({ label, href, depth }) => (
+          <a href={href} data-turn={side === "left" ? "back" : "forward"} style={`--width: ${widths[depth]}rem; --depth: ${depth}; view-transition-name: strip-${label.toLowerCase()}; view-transition-class: strip`}>
+            <span>{label}</span>
+          </a>
+        ))}
+      </div>
+    ))}
+  </nav>
+)}
+<script is:inline>
+  // Only a click on a strip slides the page. Every other link keeps the quick cross-fade.
+  document.querySelectorAll(".book-nav a").forEach((strip) => strip.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try { sessionStorage.setItem("page-turn", strip.dataset.turn); } catch {}
+  }));
+  addEventListener("pagereveal", (event) => {
+    let turn = null;
+    try { turn = sessionStorage.getItem("page-turn"); sessionStorage.removeItem("page-turn"); } catch {}
+    if (turn) event.viewTransition?.types?.add(`turn-${turn}`);
+  });
+</script>
+
+<style is:global>
+  .book-nav { --shade: rgb(40 36 24 / 9%); --edge: color-mix(in srgb, var(--soft) 26%, transparent); display: none; }
+  @media (prefers-color-scheme: dark) { .book-nav { --shade: rgb(0 0 0 / 55%); } }
+
+  @media (min-width: 60.001rem) {
+    .book-nav:not([data-parents-only]) { display: block; }
+    /* The strips replace the home menu. */
+    .book-nav ~ .site-frame--with-nav { display: block; width: min(var(--container), calc(100% - 2.5rem)); }
+    .book-nav ~ .site-frame--with-nav > .site-nav { display: none; }
+  }
+  @media (min-width: 60.001rem) and (max-width: 83.999rem) {
+    .book-nav ~ .site-frame .project-list { --rail: 2.125rem; padding-left: var(--rail); }
+  }
+  /* Room for the notes in the left margin as well. */
+  @media (min-width: 94rem) { .book-nav[data-parents-only] { display: block; } }
+  @media print { .book-nav { display: none !important; } }
+
+  .book-nav__side { position: fixed; z-index: 5; top: 0; bottom: 0; display: flex; }
+  .book-nav__side[data-side="left"] { left: 0; --outward: to left; }
+  .book-nav__side[data-side="right"] { right: 0; --outward: to right; }
+
+  /* Paper gets darker further down, and each page drops a soft shadow on the one below it. */
+  .book-nav a {
+    display: flex;
+    justify-content: center;
+    width: var(--width);
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+    overflow: hidden;
+    background:
+      linear-gradient(var(--outward), var(--shade), transparent 0.75rem),
+      color-mix(in srgb, var(--surface) calc(35% + var(--depth) * 16%), var(--page));
+    color: var(--muted);
+    font-family: var(--label-font);
+    font-size: var(--metadata-size);
+    line-height: 1.75rem;
+    text-decoration: none;
+    transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms ease;
+  }
+  .book-nav__side[data-side="left"] a { box-shadow: inset -1px 0 var(--edge); }
+  .book-nav__side[data-side="right"] a { box-shadow: inset 1px 0 var(--edge); }
+  .book-nav span { flex: none; writing-mode: vertical-rl; white-space: nowrap; letter-spacing: 0.02em; }
+  /* Pointing at a page draws it out a little. */
+  .book-nav a:is(:hover, :focus-visible) { width: calc(var(--width) + 0.75rem); color: var(--ink); }
+  .book-nav a:focus-visible { outline-offset: -4px; }
+
+  /* A strip changes width as it moves. Show one copy and fit it, so its name never doubles up or grows. */
+  ::view-transition-old(.strip) { display: none; }
+  ::view-transition-old(.strip):only-child { display: block; }
+  ::view-transition-new(.strip) { animation: none; width: 100%; height: 100%; object-fit: fill; }
+
+  /* Forward: the page slides out of the right stack and over this one. Back: it returns there. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:active-view-transition-type(turn-forward, turn-back) {
+      &::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
+      &::view-transition-old(root), &::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    }
+    html:active-view-transition-type(turn-forward)::view-transition-new(root) { z-index: 1; animation: page-over 380ms cubic-bezier(0.3, 0.7, 0.1, 1) both; }
+    html:active-view-transition-type(turn-back)::view-transition-old(root) { z-index: 1; animation: page-away 380ms cubic-bezier(0.3, 0.7, 0.1, 1) both; }
+  }
+  @keyframes page-over { from { transform: translateX(100%); box-shadow: 0 0 2.5rem rgb(0 0 0 / 22%); } }
+  @keyframes page-away { to { transform: translateX(100%); box-shadow: 0 0 2.5rem rgb(0 0 0 / 22%); } }
+</style>

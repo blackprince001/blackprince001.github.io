@@ -22,20 +22,22 @@ import BackoffFigure from "../../components/article/islands/BackoffFigureIsland.
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 import { estimateReadingTime, type ArticleDiscoveryLink } from "../../lib/content-presentation";
 import { getRelatedReading } from "../../lib/related-reading";
+import { getSeriesPlace, type SeriesPlace } from "../../lib/series";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("writing", ({ data }) => !data.draft);
+  const entries = await getCollection("writing", ({ data }) => import.meta.env.DEV || !data.draft);
   return Promise.all(entries.map(async (entry) => ({
     params: { id: entry.id },
-    props: { entry, discoveryLinks: await getRelatedReading(`/blog/${entry.id}`) },
+    props: { entry, discoveryLinks: await getRelatedReading(`/blog/${entry.id}`), series: await getSeriesPlace(`/blog/${entry.id}`) },
   })));
 }
 
 interface Props {
   entry: CollectionEntry<"writing">;
   discoveryLinks: ArticleDiscoveryLink[];
+  series?: SeriesPlace;
 }
-const { entry, discoveryLinks } = Astro.props;
+const { entry, discoveryLinks, series } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
 
@@ -44,10 +46,12 @@ const { Content, headings } = await render(entry);
   description={entry.data.description}
   publishDate={entry.data.publishDate}
   tags={[entry.data.tag]}
+  draft={entry.data.draft}
   headings={headings}
   pathname={Astro.url.pathname}
   readingTime={entry.data.readingTime ?? estimateReadingTime(entry.body)}
   discoveryLinks={discoveryLinks}
+  series={series}
 >
   <Content components={{
     Figure: ArticleFigure,

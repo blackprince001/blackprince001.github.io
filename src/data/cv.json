@@ -1,0 +1,292 @@
+{
+  "name": "Prince Kwabena Appiah Boadu",
+  "headline": "Systems engineer and AI/robotics researcher",
+  "location": "Ghana",
+  "email": "",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/blackprince001"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/pkab23/"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/0xed8"
+    }
+  ],
+  "summary": "I build autonomous systems, and the software and infrastructure they run on. My research is in reinforcement learning, robotics and computer vision.",
+  "education": [
+    {
+      "award": "BSc in Computer Engineering, First Class Honours",
+      "school": "Kwame Nkrumah University of Science and Technology",
+      "place": "Kumasi, Ghana",
+      "detail": "Relevant coursework: data structures and algorithms, operating systems, computer networking, distributed systems, computer architecture, digital signal processing, robotics and computer vision, artificial intelligence and machine learning.",
+      "logo": "knust"
+    }
+  ],
+  "research": [
+    {
+      "role": "Research Assistant",
+      "organisation": "AI4SD",
+      "place": "Kumasi, Ghana",
+      "dates": "January 2025 – October 2025",
+      "points": [
+        "Built a system in PyTorch, FastAI and TensorFlow that detects disease in medical images: brain tumours (ResNet18 and SwinUNet), breast cancer (BI-RADS screening and tissue slides) and strokes (a Keras CNN). It answers in under a second, with segmentation masks and heatmaps that show clinicians what the model relied on.",
+        "Added document search to the same system, with semantic chunking, cross-encoder reranking and streamed answers that can be traced back to their source.",
+        "Built Zebra Chat, a rare disease assistant for health professionals. It uses Gemini, FAISS and MiniLM embeddings to answer questions with citations from Smith’s Recognizable Patterns textbooks.",
+        "Wrote Zebra Chat’s backend: JWT sign-in, PostgreSQL, file uploads through Cloudinary, saved searches and conversations that carry on between visits."
+      ],
+      "logo": "rail"
+    },
+    {
+      "role": "Research Assistant and National Service Personnel",
+      "organisation": "Connected Devices Lab and RAIL Lab",
+      "place": "Kumasi, Ghana",
+      "dates": "October 2024 – September 2025",
+      "points": [
+        "Built a FastAPI backend, with models running on Google Cloud, that measures sentiment in student feedback such as professor ratings and hostel reviews, so universities can spot trends as they happen. Deployed it with Docker and Kubernetes.",
+        "Built the data pipelines that process what students post. 80% of early adopters said campus engagement had improved.",
+        "Helped design a medical imaging pipeline in PyTorch. Its combined CNN and U-Net models reached 92% diagnostic accuracy on CT scans."
+      ],
+      "logo": "rail"
+    }
+  ],
+  "work": [
+    {
+      "role": "Engineering, iSmartPay",
+      "organisation": "iSmart International",
+      "place": "Accra, Ghana",
+      "dates": "July 2026 – Present",
+      "points": [
+        "Designed the payment architecture for iSmartPay, a payments platform in Ghana, as Go services on PostgreSQL. Only one service can move money, so limits, fees and permissions are enforced in one place.",
+        "Built a double-entry ledger service on Formance as the only source of balances. Fees post in the same transaction as the payment and corrections are reversals, so every balance can be traced.",
+        "Ran payments as versioned, durable workflows on Temporal with an idempotency key for each step, so a crash or retry resumes without posting twice.",
+        "Reworked the workflow engine to do its bookkeeping inside the worker, cutting a transfer’s queued activities from 8 to 2 and its history events from about 63 to 20.",
+        "Replaced failover between providers with payouts that hold the funds and retry on one network under the same reference, removing a way to pay someone twice.",
+        "Implemented a transactional outbox with event ordering per payment and leased relays, so events go out in order and a stuck one delays only its own payment.",
+        "Separated the API from 17 background workers that scale in groups, so a traffic spike doesn’t multiply the load on the database or the providers.",
+        "Cut the delay in sending a payment, and in completing it once the provider answers, from up to 5 seconds each to about 1.",
+        "Built most of the merchant, staff and developer backends, including the public API gateway, hosted checkout and signed webhooks that can be replayed."
+      ],
+      "logo": "ismart"
+    },
+    {
+      "role": "Navigation Intern",
+      "organisation": "3Farmate Robotics",
+      "place": "Remote",
+      "dates": "October 2024 – December 2024",
+      "points": [
+        "Built autonomous navigation for farm robots in ROS and ROS 2, using A* to plan routes and the Dynamic Window Approach to avoid obstacles.",
+        "Wrote a differential drive controller and a keyboard teleoperation controller, which reduced navigation errors.",
+        "Built detailed farm environments in Gazebo with custom crop models, used to test the vision-based detection system. Behaviour in simulation closely matched the real robot."
+      ],
+      "logo": "3farmate"
+    },
+    {
+      "role": "Club Lead",
+      "organisation": "Google Developer Student Clubs",
+      "place": "Kumasi, Ghana",
+      "dates": "August 2022 – August 2023",
+      "points": [
+        "Led a community of more than 400 student developers, and ran over 15 workshops on cloud computing, machine learning and mobile development.",
+        "Organised three major hackathons with more than 200 participants, and set up partnerships with five Ghanaian tech companies.",
+        "Ran two-hour weekly sessions that introduced students to programming through meetups, study jams and hackathons."
+      ],
+      "logo": "google-developers"
+    },
+    {
+      "role": "Interim Student Lead",
+      "organisation": "Arm Engage",
+      "place": "Kumasi, Ghana",
+      "dates": "July 2023 – October 2023",
+      "points": [
+        "Coordinated science and technology workshops and hands-on projects, so students could apply their skills to real problems and build professional networks."
+      ],
+      "logo": "arm"
+    },
+    {
+      "role": "Machine Learning Intern",
+      "organisation": "Omdena, Ghana Chapter",
+      "place": "Kumasi, Ghana",
+      "dates": "May 2021 – January 2022",
+      "points": [
+        "Joined the Ghana Chapter, a group of machine learning engineers who work together on local problems.",
+        "Built a credit risk pipeline for people without bank accounts, using Random Forest and XGBoost, with 82% prediction accuracy.",
+        "Improved model performance by 25% through feature engineering and optimisation, while cutting the computation needed."
+      ],
+      "logo": "omdena"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Gradfile",
+      "points": [
+        "A web app, with a Mac app in progress, that holds a whole grad school application season: programs, essays, deadlines, professors and recommenders. Built in Go, React, Rust and PostgreSQL.",
+        "Keeps one base statement of purpose with a version for each school, exports them as PDFs, and sends deadlines to your own calendar.",
+        "Lets an AI agent connect over MCP to fill in the tracker and point out what is missing. Runs on my own server, with nightly backups."
+      ]
+    },
+    {
+      "name": "Learning App",
+      "points": [
+        "Turns a book, paper or set of slides into a course. It works out which ideas depend on which and teaches them in that order.",
+        "Lessons cite the page they came from. Quizzes, explain-it-back exercises and spaced review bring topics back before they are forgotten.",
+        "Runs on the web and as a desktop app, built in Go, React and Rust."
+      ]
+    },
+    {
+      "name": "AI playing Oware",
+      "points": [
+        "Wrote an engine for the Abapa rules of Oware, a West African board game, and trained DQN, PPO and small AlphaZero agents to play it.",
+        "Ranked them against a Minimax search in a tournament of 100 games per pair. Minimax won and DQN came second overall.",
+        "Put it online so anyone can play against the agents in the browser."
+      ]
+    },
+    {
+      "name": "Real-Time Traffic Density Estimation",
+      "points": [
+        "Designed a two-stage pipeline: computer vision counts the vehicles on a road, then a forecasting model predicts traffic a short time ahead.",
+        "Compared vehicle masks with road masks to filter out parked cars and pavement traffic, and tracked vehicles with BoT-SORT and ByteTrack so none are counted twice.",
+        "Compared ten detectors, and trained LSTM, GRU and TCN forecasters. The results were close, with GRU slightly ahead."
+      ]
+    },
+    {
+      "name": "Dynamic Network Traffic Shaping Agent",
+      "points": [
+        "Replaced a fixed token bucket limit with a PPO agent that adjusts the rate, between 40 and 90 Mbps, as network conditions change.",
+        "Built a Gymnasium wrapper around the ns-3 simulator that reports queue size, throughput and dropped packets to the agent.",
+        "Sped up training with a simpler simulator that imitates bursts of internet traffic using an Ornstein-Uhlenbeck process.",
+        "Tested it against fixed limits on Cloudflare Radar traffic patterns. On normal traffic, queues and packet loss stayed close to zero."
+      ]
+    },
+    {
+      "name": "Adaptive Traffic Signal Control Grid",
+      "points": [
+        "Trained a PPO agent to control traffic lights. At a single intersection it cut the average wait by 96.1% compared with fixed 60-second lights.",
+        "Wrote the simulator using the Intelligent Driver Model, so cars brake, pull away and bunch up realistically.",
+        "Designed a reward that balances throughput, queue length and delay, so quiet lanes are not left waiting.",
+        "Scaled training from one intersection to a 2×2 grid. Neighbouring lights learned to turn green in sequence without being told to."
+      ]
+    },
+    {
+      "name": "DQN Agent for Territory Capture (Flood-It)",
+      "points": [
+        "Trained a DQN agent with Stable Baselines3 on an 8×7 board with six colours. It won 46 games in a row against a random opponent.",
+        "Built the Gymnasium environment, with the board one-hot encoded so the network treats colours as categories and not as numbers.",
+        "Deployed it as a web app with React, FastAPI and WebSockets that shows how the agent scored each move.",
+        "Fixed a mismatch between the training and playing sides by flipping the board on the server, which saved retraining the model."
+      ]
+    },
+    {
+      "name": "Humanoid Balancing Policy with MjLab",
+      "points": [
+        "Trained a policy that keeps a simulated Unitree G1, a humanoid robot with 29 joints, standing. It uses PPO with a 512→256→128 actor-critic network.",
+        "Ran 4,096 simulations at once on a GPU with mjlab and MuJoCo Warp.",
+        "Adapted a walking task by setting the target speed to zero and rewarding the robot for holding its pose.",
+        "Varied friction, mass and motor strength between runs so the policy does not depend on one exact setup, and added guards against numerical errors."
+      ]
+    },
+    {
+      "name": "Predictive Maintenance for Mud Pumps",
+      "points": [
+        "Built a pipeline that warns when an industrial mud pump is about to fail, using 24-hour averages and variation from its sensors.",
+        "Found that early results of 98% accuracy came from leaked data, then redefined the target and tested only on data from after the training period.",
+        "Compared bidirectional LSTMs with tree-based models, and settled on Random Forest and XGBoost."
+      ]
+    },
+    {
+      "name": "PolyglotRAG",
+      "points": [
+        "Built a search engine in Rust that takes websites, YouTube transcripts, PDFs and audio, and searches all of it by meaning.",
+        "Designed it as separate plug-ins on a multi-threaded pipeline, using channels and shared memory to keep the parts in step.",
+        "Stores embeddings in PostgreSQL with pgvector, and answers queries through a REST API."
+      ]
+    },
+    {
+      "name": "Autonomous Navigation with SLAM",
+      "points": [
+        "Built a wheeled robot that maps its surroundings and drives itself around them in ROS and Gazebo, using lidar and camera sensors."
+      ]
+    },
+    {
+      "name": "Armbot: ROS Transforms on a Custom Arm",
+      "points": [
+        "Designed a four-joint robot arm in Fusion 360, with realistic mass, inertia and friction, and exported it to ROS as a URDF model.",
+        "Tested its joints and coordinate frames in Gazebo and RViz."
+      ]
+    },
+    {
+      "name": "Octopush",
+      "points": [
+        "Wrote a file server in Go that handles many uploads and downloads at once, sending large files in chunks and reusing memory between transfers."
+      ]
+    },
+    {
+      "name": "Patio",
+      "points": [
+        "Wrote a reverse proxy in Go with token bucket rate limiting, response caching, circuit breakers and custom middleware."
+      ]
+    }
+  ],
+  "otherProjects": [
+    {
+      "name": "AWS Inferentia inference platform",
+      "points": [
+        "Set up a Kubernetes cluster on AWS Inferentia machines, using Terraform for the EKS node groups, IAM roles and security policies.",
+        "Packaged a YOLOv8 app with a Docker image built for the Neuron SDK, which made the image smaller and the build simpler.",
+        "Added resource limits, node affinity, tolerations and health checks so the models are scheduled and run reliably."
+      ]
+    },
+    {
+      "name": "Troy",
+      "points": [
+        "A virtual teaching assistant on the web that answers students’ questions about their courses, using fine-tuned transformer models."
+      ]
+    },
+    {
+      "name": "Embeddings inference service",
+      "points": [
+        "A Go service with gRPC and HTTP interfaces that produces text embeddings for search and AI apps, run with Docker Compose."
+      ]
+    },
+    {
+      "name": "Latticelq",
+      "points": [
+        "A distributed peer-to-peer database, still in progress, with Raft consensus, replication through RabbitMQ and configurable quorum writes."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "label": "Languages",
+      "items": "Python, Go, Rust, C/C++, Java, TypeScript, Swift, SQL, Bash, MATLAB, Verilog"
+    },
+    {
+      "label": "AI and robotics",
+      "items": "PyTorch, TensorFlow, scikit-learn, computer vision, ROS 1 and 2, Gazebo, MuJoCo, mjlab, Isaac Lab"
+    },
+    {
+      "label": "Software and data",
+      "items": "FastAPI, Django, PostgreSQL, MongoDB, GIS"
+    },
+    {
+      "label": "Infrastructure",
+      "items": "Linux, Docker, Kubernetes, Helm, Terraform, Ansible, AWS, Google Cloud, GitHub Actions, GitLab CI, Azure DevOps, Prometheus, Grafana"
+    },
+    {
+      "label": "Hardware",
+      "items": "FPGAs, Xilinx tools"
+    }
+  ],
+  "certifications": [
+    "Cisco Networking Technician",
+    "AWS Fundamentals"
+  ],
+  "conferences": [
+    "Ghana Digital and Innovation Week 2024",
+    "Ghana Data Science Summit (IndabaX Ghana) 2024"
+  ]
+}

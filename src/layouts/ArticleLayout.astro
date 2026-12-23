@@ -8,6 +8,7 @@ import ReturnArrowIcon from "../components/astro/ReturnArrowIcon.astro";
 import { ProgressiveBlur } from "../components/ui/skiper-ui/skiper41";
 import TagPill from "../components/astro/TagPill.astro";
 import type { ArticleDiscoveryLink } from "../lib/content-presentation";
+import type { SeriesPlace } from "../lib/series";
 import { getSocialImagePath } from "../lib/social-images";
 import BaseLayout from "./BaseLayout.astro";
 
@@ -22,6 +23,8 @@ interface Props {
   backLabel?: string;
   readingTime?: string;
   discoveryLinks?: ArticleDiscoveryLink[];
+  series?: SeriesPlace;
+  draft?: boolean;
 }
 
 const {
@@ -35,6 +38,8 @@ const {
   backLabel = "Writing",
   readingTime,
   discoveryLinks = [],
+  series,
+  draft = false,
 } = Astro.props;
 const resolvedDescription = description ?? `${title}, by Prince Kwabena Appiah Boadu.`;
 const formatDate = (date: Date) => date.toLocaleDateString("en", {
@@ -80,15 +85,22 @@ const structuredData = {
       </a>
       <div class="article-title-row">
         <h1>{title}</h1>
-        <div class="tag-list">{tags.map((tag: string) => <TagPill label={tag} />)}</div>
+        <div class="tag-list">{tags.map((tag: string) => <TagPill label={tag} />)}{draft && <TagPill label="Draft" />}</div>
       </div>
       <div class="article-meta">
         <time datetime={publishDate.toISOString()}>{formattedDate}</time>
         {readingTime && <span>{readingTime}</span>}
+        {series && <span><a href={`/blog#series-${series.id}`}>{series.title}, part {series.part} of {series.total}</a></span>}
       </div>
     </header>
     <div class="article-body"><slot /></div>
     <div class="article-fade"><ProgressiveBlur position="bottom" /></div>
+    {series && (
+      <nav class="series-turn" aria-label={`${series.title} series`}>
+        {series.previous && <a href={series.previous.href}><small>Previous in {series.title}</small><span>{series.previous.title}</span></a>}
+        {series.next && <a class="series-turn__next" href={series.next.href}><small>Next in {series.title}</small><span>{series.next.title}</span></a>}
+      </nav>
+    )}
     {discoveryLinks.length > 0 && (
       <nav class="article-discovery" aria-labelledby="article-discovery-title">
         <h2 id="article-discovery-title">Keep reading</h2>

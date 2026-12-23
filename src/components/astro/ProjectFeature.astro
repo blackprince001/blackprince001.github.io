@@ -6,10 +6,11 @@ import ReturnArrowIcon from "./ReturnArrowIcon.astro";
 
 interface Props {
   project: Project;
+  topic: string;
   eager?: boolean;
 }
 
-const { project, eager = false } = Astro.props;
+const { project, topic, eager = false } = Astro.props;
 const images = (project.images ?? []).map(projectMedia);
 const cover = project.cover ? projectCover(project.cover) : undefined;
 const gallery = images.length > 0 ? images : cover ? [cover] : [];
@@ -23,7 +24,7 @@ const srcset = (preview: string) => `${preview}-640.webp 640w, ${preview}-1200.w
 
 <article id={slug} class="project-feature" data-project-gallery data-project-name={project.name} data-project-items={JSON.stringify(gallery)}>
   <header class="project-heading">
-    <p class="project-date">{project.date}</p>
+    <p class="project-date">{project.date} · {topic}</p>
     <h3>{project.name}</h3>
   </header>
   {tiles.length > 0 && (

@@ -9,6 +9,9 @@
 # testing
 /coverage
 
+# unpublished posts, shown only by the local dev server
+/src/content/drafts/
+
 # generated site output
 /dist/
 /.astro/

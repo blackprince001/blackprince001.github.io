@@ -3,7 +3,9 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const writing = defineCollection({
-  loader: glob({ pattern: "*.mdx", base: "./src/content" }),
+  // Git ignores src/content/drafts. Builds read it too, because they share an index with the dev
+  // server, but every page skips entries marked draft unless the dev server is running.
+  loader: glob({ pattern: ["*.mdx", "drafts/*.mdx"], base: "./src/content" }),
   schema: z.object({
     title: z.string(),
     publishDate: z.coerce.date(),

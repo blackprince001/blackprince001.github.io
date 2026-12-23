@@ -53,6 +53,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.9",
+    "@shuding/opentype.js": "1.4.0-beta.0",
     "@types/node": "^20.19.43",
     "@types/prismjs": "^1.26.6",
     "@types/react": "^18.3.31",

@@ -3,6 +3,7 @@ import "@fontsource-variable/ibm-plex-sans/standard.css";
 import "@fontsource-variable/ibm-plex-sans/standard-italic.css";
 import "../styles/global.css";
 import { ProgressiveBlur } from "../components/ui/skiper-ui/skiper41";
+import BookNav from "../components/astro/BookNav.astro";
 import ReturnArrowIcon from "../components/astro/ReturnArrowIcon.astro";
 import { getSocialImagePath } from "../lib/social-images";
 
@@ -50,6 +51,7 @@ const nav = [
   { label: "Projects", href: "/projects", section: "/projects" },
   { label: "Manuscripts", href: "/publications", section: "/publications" },
   { label: "Reading", href: "/reading", section: "/reading" },
+  { label: "About", href: "/about", section: "/about" },
 ];
 ---
 
@@ -99,6 +101,7 @@ const nav = [
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
+    <BookNav pages={[{ label: "Home", href: "/" }, ...nav]} pathname={normalizedPath} parentsOnly={isBlogArticle || isShortArticle} />
     <div class:list={["site-frame", { "site-frame--with-nav": isHome }]}>
       {isHome && (
         <nav class="site-nav" aria-label="Primary navigation" data-menu-open="false">
