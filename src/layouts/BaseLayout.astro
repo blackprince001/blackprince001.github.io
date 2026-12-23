@@ -84,6 +84,8 @@ const nav = [
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={resolvedSocialImageAlt} />
     <title>{title}</title>
+    {/* Hold the first paint until the page's content is there, so a page change never fades to blank. */}
+    <link rel="expect" href="#page-end" blocking="render" />
     <script is:inline>
       // The cross-fade only helps when it follows the tap. If the page took a while to arrive,
       // or this is back or forward, show it straight away.
@@ -120,6 +122,7 @@ const nav = [
           )}
           <slot />
         </main>
+        <span id="page-end" hidden></span>
       </div>
     </div>
     <script>
