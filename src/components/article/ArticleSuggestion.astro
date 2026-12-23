@@ -1,5 +1,5 @@
 ---
-import ArrowUpRightIcon from "../astro/ArrowUpRightIcon.astro";
+import ArrowRightIcon from "../astro/ArrowRightIcon.astro";
 
 interface Props { title?: string; link?: string }
 const { title = "Related post", link = "/blog" } = Astro.props;
@@ -10,6 +10,6 @@ const external = /^https?:\/\//.test(link);
   <p>{title}</p>
   <a href={link} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
     <span>Read more</span>
-    <ArrowUpRightIcon />
+    <ArrowRightIcon />
   </a>
 </aside>

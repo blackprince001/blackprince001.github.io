@@ -1,6 +1,8 @@
 ---
 import { getImage, Image, type ImageMetadata } from "astro:assets";
 import katex from "katex";
+import ArrowRightIcon from "../astro/ArrowRightIcon.astro";
+import ReturnArrowIcon from "../astro/ReturnArrowIcon.astro";
 
 interface Props {
   title?: string;
@@ -121,7 +123,7 @@ const captionHtml = renderCaption(caption);
       <div class="media-viewer__scrim" data-viewer-dismiss></div>
       <div class="article-figure__dialog-frame" data-viewer-dismiss>
         <button class="article-figure__dialog-close" type="button" data-figure-close aria-label="Close image viewer">Close</button>
-        {media.length > 1 && <button class="article-figure__dialog-previous" type="button" data-figure-previous aria-label="Previous image">←</button>}
+        {media.length > 1 && <button class="article-figure__dialog-previous" type="button" data-figure-previous aria-label="Previous image"><ReturnArrowIcon /></button>}
         <img
           data-figure-dialog-image
           width={optimizedMedia[0].full.attributes.width}
@@ -129,7 +131,7 @@ const captionHtml = renderCaption(caption);
           alt={media.length > 1 ? `${alt} (1)` : alt}
           decoding="async"
         />
-        {media.length > 1 && <button class="article-figure__dialog-next" type="button" data-figure-next aria-label="Next image">→</button>}
+        {media.length > 1 && <button class="article-figure__dialog-next" type="button" data-figure-next aria-label="Next image"><ArrowRightIcon /></button>}
         {media.length > 1 && <p data-figure-count>1 / {media.length}</p>}
       </div>
     </dialog>

@@ -80,7 +80,7 @@
       "title": "Data Science from Scratch",
       "author": "Joel Grus",
       "category": "technical",
-      "cover": "https://covers.openlibrary.org/b/isbn/9781492041139-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781491901427-L.jpg",
       "status": "want-to-read"
     },
     {
@@ -101,14 +101,14 @@
       "title": "Weird Math",
       "author": "David Darling, Agnijo Banerjee",
       "category": "academia",
-      "cover": "https://covers.openlibrary.org/b/isbn/9781541644786-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781786072641-L.jpg",
       "status": "want-to-read"
     },
     {
       "title": "What is Life?",
       "author": "Erwin Schrödinger",
       "category": "academia",
-      "cover": "https://covers.openlibrary.org/b/isbn/9781107604667-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780521427081-L.jpg",
       "status": "reading"
     },
     {
@@ -143,7 +143,7 @@
       "title": "Siddhartha",
       "author": "Hermann Hesse",
       "category": "fiction",
-      "cover": "https://covers.openlibrary.org/b/isbn/9780143131724-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780679643364-L.jpg",
       "status": "want-to-read"
     },
     {
@@ -276,14 +276,14 @@
       "title": "You Are Now Less Dumb",
       "author": "David McRaney",
       "category": "psychology",
-      "cover": "https://covers.openlibrary.org/b/isbn/9781592408795-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781592408054-L.jpg",
       "status": "want-to-read"
     },
     {
       "title": "You Can Beat Your Brain",
       "author": "David McRaney",
       "category": "psychology",
-      "cover": "https://covers.openlibrary.org/b/isbn/9781780743813-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781780743745-L.jpg",
       "status": "finished"
     },
     {
@@ -318,7 +318,7 @@
       "title": "The Social Leap",
       "author": "William von Hippel",
       "category": "psychology",
-      "cover": "https://covers.openlibrary.org/b/isbn/9780062740397-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781982554613-L.jpg",
       "status": "want-to-read"
     },
     {
@@ -346,7 +346,7 @@
       "title": "Jokes and Their Relation to the Unconscious",
       "author": "Sigmund Freud",
       "category": "psychology",
-      "cover": "https://covers.openlibrary.org/b/isbn/9780140186031-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780393001457-L.jpg",
       "status": "want-to-read"
     },
     {
@@ -409,7 +409,7 @@
       "title": "Sampling Inner Experience in Disturbed Affect",
       "author": "Russell T. Hurlburt",
       "category": "psychology",
-      "cover": "https://covers.openlibrary.org/b/isbn/9780306446245-L.jpg",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780306443770-L.jpg",
       "status": "want-to-read"
     },
     {
@@ -446,6 +446,76 @@
       "category": "fiction",
       "cover": "https://covers.openlibrary.org/b/isbn/9780811204811-L.jpg",
       "status": "finished"
+    },
+    {
+      "title": "Counterfactuals",
+      "author": "David Lewis",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780631224259-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "The Road to Paradox: A Guide to Syntax, Truth, and Modality",
+      "author": "Volker Halbach, Graham E. Leigh",
+      "category": "academia",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781108841016-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Free Will and Determinism: A Dialogue",
+      "author": "Clifford Williams",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780915144778-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Big-Box Swindle",
+      "author": "Stacy Mitchell",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780807035016-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Machine Agency",
+      "author": "James Mattingly, Beba Cibralic",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780262549981-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Trust in Numbers: The Pursuit of Objectivity in Science and Public Life",
+      "author": "Theodore M. Porter",
+      "category": "academia",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780691208411-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "What We Owe to Each Other",
+      "author": "T. M. Scanlon",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780674004238-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Quantum Models of Cognition and Decision",
+      "author": "Jerome R. Busemeyer, Peter D. Bruza",
+      "category": "psychology",
+      "cover": "https://covers.openlibrary.org/b/isbn/9781107011991-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Elbow Room: The Varieties of Free Will Worth Wanting",
+      "author": "Daniel C. Dennett",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780262527798-L.jpg",
+      "status": "want-to-read"
+    },
+    {
+      "title": "Rethinking Metaphysics",
+      "author": "Amie L. Thomasson",
+      "category": "philosophy",
+      "cover": "https://covers.openlibrary.org/b/isbn/9780197787809-L.jpg",
+      "status": "want-to-read"
     }
   ]
 }

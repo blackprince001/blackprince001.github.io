@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "cache:reading-covers": "node scripts/cache-reading-covers.mjs",
+    "build:project-media": "bun scripts/build-project-media.ts",
     "generate:og": "node scripts/generate-social-images.mjs",
     "build": "bun run generate:og && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",

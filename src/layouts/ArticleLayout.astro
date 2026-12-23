@@ -2,8 +2,10 @@
 import "katex/dist/katex.min.css";
 import "../styles/islands.css";
 import ArticleComments from "../components/article/ArticleComments.astro";
+import ArrowRightIcon from "../components/astro/ArrowRightIcon.astro";
 import FloatingToc from "../components/astro/FloatingToc.astro";
 import ReturnArrowIcon from "../components/astro/ReturnArrowIcon.astro";
+import { ProgressiveBlur } from "../components/ui/skiper-ui/skiper41";
 import TagPill from "../components/astro/TagPill.astro";
 import type { ArticleDiscoveryLink } from "../lib/content-presentation";
 import { getSocialImagePath } from "../lib/social-images";
@@ -35,11 +37,12 @@ const {
   discoveryLinks = [],
 } = Astro.props;
 const resolvedDescription = description ?? `${title}, by Prince Kwabena Appiah Boadu.`;
-const formattedDate = publishDate.toLocaleDateString("en", {
-  day: "2-digit",
+const formatDate = (date: Date) => date.toLocaleDateString("en", {
+  day: "numeric",
   month: "short",
   year: "numeric",
 });
+const formattedDate = formatDate(publishDate);
 const canonical = new URL(pathname, Astro.site);
 const socialImage = new URL(getSocialImagePath(pathname), Astro.site);
 const structuredData = {
@@ -85,13 +88,19 @@ const structuredData = {
       </div>
     </header>
     <div class="article-body"><slot /></div>
+    <div class="article-fade"><ProgressiveBlur position="bottom" /></div>
     {discoveryLinks.length > 0 && (
-      <nav class="article-discovery" aria-label="Continue reading">
-        <div>
+      <nav class="article-discovery" aria-labelledby="article-discovery-title">
+        <h2 id="article-discovery-title">Keep reading</h2>
+        <div class="entry-list">
           {discoveryLinks.map((link) => (
-            <a href={link.href}>
-              <strong>{link.title}</strong>
-              <span>{link.label}</span>
+            <a class="entry-row" href={link.href}>
+              <span class="entry-date">{formatDate(link.date)}</span>
+              <span class="entry-main">
+                <span class="entry-title">{link.title}</span>
+                {link.tag && <TagPill label={link.tag} />}
+              </span>
+              <span class="entry-arrow" aria-hidden="true"><ArrowRightIcon /></span>
             </a>
           ))}
         </div>

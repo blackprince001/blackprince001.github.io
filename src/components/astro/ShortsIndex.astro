@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { slugifyTag } from "../../lib/content-presentation";
-import ArrowUpRightIcon from "./ArrowUpRightIcon.astro";
+import ArrowRightIcon from "./ArrowRightIcon.astro";
 import TagPill from "./TagPill.astro";
 
 interface Props {
@@ -32,7 +32,7 @@ const visibleEntries = activeTag ? entries.filter((entry) => entry.data.tags.inc
           <strong>{entry.data.title}</strong>
           {entry.data.summary && <small>{entry.data.summary}</small>}
         </span>
-        <span class="entry-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
+        <span class="entry-arrow" aria-hidden="true"><ArrowRightIcon /></span>
       </a>
     ))}
   </div>

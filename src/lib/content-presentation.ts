@@ -1,7 +1,8 @@
 export interface ArticleDiscoveryLink {
   href: string;
-  label: string;
   title: string;
+  date: Date;
+  tag?: string;
 }
 
 export function estimateReadingTime(source: string, wordsPerMinute = 225) {
