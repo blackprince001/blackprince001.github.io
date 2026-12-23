@@ -1,80 +1,74 @@
 ---
 import type { Project } from "../../lib/content-model";
-import ArrowUpRightIcon from "./ArrowUpRightIcon.astro";
-import TagPill from "./TagPill.astro";
+import { projectCover, projectMedia } from "../../lib/project-media";
+import ArrowRightIcon from "./ArrowRightIcon.astro";
+import ReturnArrowIcon from "./ReturnArrowIcon.astro";
 
 interface Props {
   project: Project;
-  index: number;
+  eager?: boolean;
 }
 
-const { project, index } = Astro.props;
-const media = project.images ?? [];
-const videoPattern = /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i;
-const youtubePattern = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/;
-const videoPosters: Record<string, string> = {
-  "/traffic-pipeline/rtdetr-l_clip1.mp4": "/video-posters/rtdetr-l_clip1.mp4.png",
-  "/robotics/no_policy.mp4": "/video-posters/no_policy.mp4.png",
-  "/robotics/wobbly.mp4": "/video-posters/wobbly.mp4.png",
-  "/robotics/standing_policy.mp4": "/video-posters/standing_policy.mp4.png",
-};
-type GalleryItem =
-  | { kind: "image"; src: string }
-  | { kind: "video"; src: string; poster?: string }
-  | { kind: "youtube"; src: string; id: string };
-
-const gallery: GalleryItem[] = media.map((src) => {
-  const youtubeId = src.match(youtubePattern)?.[1];
-  if (youtubeId) return { kind: "youtube", src, id: youtubeId };
-  if (videoPattern.test(src)) return { kind: "video", src, poster: videoPosters[src] };
-  return { kind: "image", src };
-});
-const stackMedia = gallery.slice(0, 3);
-const stackThumb = (item: GalleryItem) =>
-  item.kind === "image" ? item.src
-  : item.kind === "video" ? item.poster ?? item.src
-  : `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+const { project, eager = false } = Astro.props;
+const images = (project.images ?? []).map(projectMedia);
+const cover = project.cover ? projectCover(project.cover) : undefined;
+const gallery = images.length > 0 ? images : cover ? [cover] : [];
+// The large image stands for the first gallery item. The small ones are the next three.
+const tiles = gallery.slice(0, 4).map((item, index) => (index === 0 && cover ? cover : item));
+const hidden = gallery.length - tiles.length;
 const paragraphs = Array.isArray(project.description) ? project.description : [project.description];
 const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const srcset = (preview: string) => `${preview}-640.webp 640w, ${preview}-1200.webp 1200w, ${preview}-2000.webp 2000w`;
 ---
 
-<article id={slug} class="project-feature project-feature--detail" data-project-gallery data-project-items={JSON.stringify(gallery)}>
-  <div class:list={["project-detail-grid", gallery.length === 0 && "project-detail-grid--copy-only"]}>
-    {gallery.length > 0 && (
-      <div class="project-side-media">
-        <button
-          class:list={["project-media-stack", stackMedia.length > 1 && "project-media-stack--stacked"]}
-          type="button"
-          data-project-image={stackMedia.length - 1}
-          aria-label={`Open ${project.name} gallery (${gallery.length} items)`}
-        >
-          <span class="project-media-stack__cards" aria-hidden="true">
-            {stackMedia.map((item) => (
+<article id={slug} class="project-feature" data-project-gallery data-project-name={project.name} data-project-items={JSON.stringify(gallery)}>
+  <header class="project-heading">
+    <p class="project-date">{project.date}</p>
+    <h3>{project.name}</h3>
+  </header>
+  {tiles.length > 0 && (
+    <div class="project-covers" data-small={tiles.length - 1}>
+      {tiles.map((item, index) => (
+        <div class="project-cover">
+          <button
+            class="project-cover__open"
+            type="button"
+            data-project-open={index}
+            aria-label={`View ${gallery[index].kind === "image" ? "image" : "video"} ${index + 1} of ${gallery.length} from ${project.name}`}
+          >
+            {item.kind === "video" && index === 0 ? (
+              <video src={cover ? `${item.preview}.mp4` : item.src} poster={`${item.preview}-1200.webp`} muted loop playsinline preload="none" data-loop />
+            ) : (
               <img
-                src={stackThumb(item)}
+                src={`${item.preview}-1200.webp`}
+                srcset={srcset(item.preview)}
+                sizes={index === 0 ? "(max-width: 44rem) 100vw, 42rem" : "(max-width: 44rem) 33vw, 16rem"}
                 alt=""
-                loading={index === 0 ? "eager" : "lazy"}
+                loading={eager ? "eager" : "lazy"}
                 decoding="async"
-                data-kind={item.kind}
               />
-            ))}
-          </span>
-          <span class="project-media-stack__badge">View {gallery.length}</span>
-        </button>
-      </div>
-    )}
-    <div class="project-detail-copy">
-      <div class="project-title-row">
-        <h2>{project.name}</h2>
-        <span>{project.date}</span>
-      </div>
-      <div class="tag-list project-detail-tags">
-        {project.tags.map((tag) => <TagPill label={tag} />)}
-      </div>
-      <div class="project-detail-description">
-        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-      <div class="project-links project-detail-links">
+            )}
+            {(item.kind === "youtube" || (item.kind === "video" && index > 0)) && (
+              <span class="project-cover__play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 3.5v9l7-4.5z" /></svg></span>
+            )}
+            {hidden > 0 && index === tiles.length - 1 && (
+              <span class="project-cover__count" aria-hidden="true">+{hidden} more</span>
+            )}
+          </button>
+          {item.kind === "video" && index === 0 && (
+            <button class="project-cover__toggle" type="button" data-loop-toggle data-loop-name={`${project.name} preview`} aria-label={`Play ${project.name} preview`}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon-play" d="M5.5 3.5v9l7-4.5z" /><path class="icon-pause" d="M4.5 3.5h2.5v9H4.5zM9 3.5h2.5v9H9z" /></svg>
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+  <div class="project-text">
+    <p class="project-meta">{project.tags.join(", ")}</p>
+    <div class="project-copy">
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <div class="project-links">
         {project.links.map((link) => (
           <a
             class="text-link"
@@ -83,7 +77,7 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
             rel={link.url.startsWith("http") ? "noopener noreferrer" : undefined}
           >
             <span>{link.label}</span>
-            {!link.url.startsWith("https://arxiv.org/abs/") && <ArrowUpRightIcon />}
+            {!link.url.startsWith("https://arxiv.org/abs/") && <ArrowRightIcon />}
           </a>
         ))}
       </div>
@@ -95,9 +89,9 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
       <div class="media-viewer__scrim" data-viewer-dismiss></div>
       <div class="project-lightbox__frame" data-viewer-dismiss>
         <button class="project-lightbox__close" type="button" data-lightbox-close aria-label="Close viewer">Close</button>
-        <button class="project-lightbox__previous" type="button" data-lightbox-previous aria-label="Previous item">←</button>
+        <button class="project-lightbox__previous" type="button" data-lightbox-previous aria-label="Previous item"><ReturnArrowIcon /></button>
         <div class="project-lightbox__stage" data-viewer-dismiss></div>
-        <button class="project-lightbox__next" type="button" data-lightbox-next aria-label="Next item">→</button>
+        <button class="project-lightbox__next" type="button" data-lightbox-next aria-label="Next item"><ArrowRightIcon /></button>
         <p aria-live="polite"></p>
       </div>
     </dialog>
@@ -112,9 +106,8 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
     const scrim = dialog?.querySelector<HTMLElement>(".media-viewer__scrim");
     const stage = dialog?.querySelector<HTMLElement>(".project-lightbox__stage");
     const status = dialog?.querySelector<HTMLParagraphElement>("p");
-    const triggers = [...galleryRoot.querySelectorAll<HTMLButtonElement>("[data-project-image]")]
-      .filter((trigger) => Number(trigger.dataset.projectImage) >= 0);
-    let items: { kind: string; src: string; poster?: string; id?: string }[] = [];
+    const triggers = [...galleryRoot.querySelectorAll<HTMLButtonElement>("[data-project-open]")];
+    let items: { kind: string; src: string; preview: string; id?: string }[] = [];
     let activeIndex = 0;
 
     try {
@@ -123,17 +116,17 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
       items = [];
     }
 
-    if (!dialog || !scrim || !stage || !status || items.length === 0) return;
+    if (!dialog || !scrim || !stage || !status || triggers.length === 0 || items.length === 0) return;
 
-    // The stack's front card is the thumbnail the media travels from and back to.
+    // Media travels from and back to its own image, or the last one when it has none.
     const viewer = createMediaViewer({
       dialog,
       scrim,
       getMedia: () => stage.firstElementChild as HTMLElement | null,
-      getSource: () => galleryRoot.querySelector<HTMLElement>(".project-media-stack__cards img:last-child"),
+      getSource: () => triggers[Math.min(activeIndex, triggers.length - 1)].querySelector<HTMLElement>("img, video"),
     });
 
-    const projectName = galleryRoot.querySelector("h3")?.textContent ?? "Project";
+    const projectName = galleryRoot.dataset.projectName ?? "Project";
     const stopPlayback = () => {
       stage.querySelector("video")?.pause();
       stage.replaceChildren();
@@ -146,7 +139,7 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
       if (item.kind === "video") {
         const video = document.createElement("video");
         video.src = item.src;
-        if (item.poster) video.poster = item.poster;
+        video.poster = `${item.preview}-1200.webp`;
         video.controls = true;
         video.playsInline = true;
         video.preload = "metadata";
@@ -162,7 +155,7 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
         stage.append(iframe);
       } else {
         const image = document.createElement("img");
-        image.src = item.src;
+        image.src = `${item.preview}-2000.webp`;
         image.alt = label;
         stage.append(image);
       }
@@ -172,15 +165,45 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
     const showItem = (index: number) => {
       activeIndex = (index + items.length) % items.length;
       renderItem();
+      viewer.syncSource();
     };
 
     triggers.forEach((trigger) => trigger.addEventListener("click", () => {
-      showItem(Number(trigger.dataset.projectImage));
+      showItem(Number(trigger.dataset.projectOpen));
       viewer.open();
     }));
     dialog.querySelector<HTMLButtonElement>("[data-lightbox-close]")?.addEventListener("click", viewer.close);
     dialog.querySelector<HTMLButtonElement>("[data-lightbox-previous]")?.addEventListener("click", () => showItem(activeIndex - 1));
     dialog.querySelector<HTMLButtonElement>("[data-lightbox-next]")?.addEventListener("click", () => showItem(activeIndex + 1));
     dialog.addEventListener("close", stopPlayback);
+  });
+
+  // Moving covers loop while on screen.
+  // Reduced motion leaves everything still until someone presses play.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const paused = new WeakSet<Element>();
+  const play = (video: HTMLVideoElement) => { video.play().catch(() => {}); };
+
+  const onScreen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    const video = target as HTMLVideoElement;
+    if (!isIntersecting) video.pause();
+    else if (!paused.has(video)) play(video);
+  }), { threshold: 0.4 });
+
+  document.querySelectorAll<HTMLVideoElement>("video[data-loop]").forEach((video) => {
+    video.muted = true;
+    const toggle = video.closest(".project-cover")?.querySelector<HTMLButtonElement>("[data-loop-toggle]");
+    const update = () => {
+      toggle?.toggleAttribute("data-playing", !video.paused);
+      toggle?.setAttribute("aria-label", `${video.paused ? "Play" : "Pause"} ${toggle.dataset.loopName}`);
+    };
+    video.addEventListener("play", update);
+    video.addEventListener("pause", update);
+    toggle?.addEventListener("click", () => {
+      if (video.paused) { paused.delete(video); play(video); }
+      else { paused.add(video); video.pause(); }
+    });
+    if (still) paused.add(video);
+    onScreen.observe(video);
   });
 </script>

@@ -3,41 +3,14 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import ArticleLinkEmbed from "../../components/article/ArticleLinkEmbed.astro";
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 import type { ArticleDiscoveryLink } from "../../lib/content-presentation";
+import { getRelatedReading } from "../../lib/related-reading";
 
 export async function getStaticPaths() {
-  const entries = (await getCollection("shorts", ({ data }) => !data.draft))
-    .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-  return entries.map((entry, index) => {
-    const adjacent = [
-      entries[index + 1] && {
-        href: `/shorts/${entries[index + 1].id}`,
-        label: "Older",
-        title: entries[index + 1].data.title,
-      },
-      entries[index - 1] && {
-        href: `/shorts/${entries[index - 1].id}`,
-        label: "Newer",
-        title: entries[index - 1].data.title,
-      },
-    ].filter(Boolean) as ArticleDiscoveryLink[];
-    const adjacentIds = new Set(adjacent.map((link) => link.href));
-    const related = entries
-      .filter((candidate) =>
-        candidate.id !== entry.id
-        && candidate.data.tags.some((tag) => entry.data.tags.includes(tag))
-        && !adjacentIds.has(`/shorts/${candidate.id}`))
-      .slice(0, Math.max(0, 3 - adjacent.length))
-      .map((candidate) => ({
-        href: `/shorts/${candidate.id}`,
-        label: "Related short",
-        title: candidate.data.title,
-      }));
-
-    return {
-      params: { id: entry.id },
-      props: { entry, discoveryLinks: [...adjacent, ...related] },
-    };
-  });
+  const entries = await getCollection("shorts", ({ data }) => !data.draft);
+  return Promise.all(entries.map(async (entry) => ({
+    params: { id: entry.id },
+    props: { entry, discoveryLinks: await getRelatedReading(`/shorts/${entry.id}`) },
+  })));
 }
 
 interface Props {

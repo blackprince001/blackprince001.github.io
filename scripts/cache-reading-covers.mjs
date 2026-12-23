@@ -34,7 +34,8 @@ async function cacheCover(book) {
   const destination = path.join(OUTPUT_DIRECTORY, `${id}.webp`);
   if (await exists(destination)) return "cached";
 
-  const response = await fetch(book.cover, {
+  // Without default=false, Open Library answers a missing cover with a blank 1x1 image.
+  const response = await fetch(`${book.cover}?default=false`, {
     headers: { "user-agent": "blackprince-reading-list/1.0" },
   });
   if (!response.ok) {

@@ -4,10 +4,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { reading } from "../lib/site-data";
 
 const statusLabel = {
-  reading: "Reading",
+  reading: "Reading now",
+  "want-to-read": "To read",
   finished: "Finished",
-  "want-to-read": "Queued",
 };
+const statuses = Object.entries(statusLabel).map(([id, label]) => ({
+  id,
+  label: `${label} (${reading.books.filter((book) => book.status === id).length})`,
+}));
 
 function localCoverPath(cover: string) {
   const id = new URL(cover).pathname.match(/\/isbn\/([^/]+)-L\.jpg$/)?.[1];
@@ -21,20 +25,28 @@ function localCoverPath(cover: string) {
       <h1>Reading</h1>
       <p>Books shaping my work across engineering, science, fiction, philosophy, and the study of mind.</p>
     </header>
-    <nav class="reading-nav" aria-label="Reading categories">
-      {reading.categories.map((category) => <TagPill label={category.label} href={`#${category.id}`} />)}
-    </nav>
+    <div class="reading-tools" data-reading-tools>
+      <div class="writing-filters" role="group" aria-label="Filter books by status" data-filter="status">
+        <TagPill label={`All (${reading.books.length})`} button active dataTag="all" />
+        {statuses.map(({ id, label }) => <TagPill label={label} button dataTag={id} />)}
+      </div>
+      <div class="writing-filters" role="group" aria-label="Filter books by category" data-filter="category">
+        <TagPill label="All topics" button active dataTag="all" />
+        {reading.categories.map(({ id, label }) => <TagPill label={label} button dataTag={id} />)}
+      </div>
+      <p class="writing-results" role="status" aria-live="polite" data-reading-results>Showing all {reading.books.length} books.</p>
+    </div>
     {reading.categories.map((category) => {
       const books = reading.books.filter((book) => book.category === category.id);
       return (
-        <section id={category.id} class="reading-section" aria-labelledby={`${category.id}-title`}>
+        <section id={category.id} class="reading-section" data-reading-section aria-labelledby={`${category.id}-title`}>
           <div>
             <h2 id={`${category.id}-title`}>{category.label}</h2>
             <p>{category.description}</p>
           </div>
           <div class="book-grid">
             {books.map((book) => (
-              <article class="book-entry">
+              <article class="book-entry" data-book data-status={book.status} data-category={book.category}>
                 <img
                   src={localCoverPath(book.cover)}
                   alt=""
@@ -54,10 +66,49 @@ function localCoverPath(cover: string) {
         </section>
       );
     })}
+    <p class="writing-empty" data-reading-empty hidden>No books match these filters.</p>
   </article>
 </BaseLayout>
 
 <script>
+  import { softSwap } from "../lib/soft-swap";
+
+  const tools = document.querySelector<HTMLElement>("[data-reading-tools]");
+  const results = document.querySelector<HTMLElement>("[data-reading-results]");
+  const empty = document.querySelector<HTMLElement>("[data-reading-empty]");
+  const books = [...document.querySelectorAll<HTMLElement>("[data-book]")];
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-reading-section]")];
+  const active: Record<string, string> = { status: "all", category: "all" };
+
+  const applyFilters = () => {
+    let visible = 0;
+    books.forEach((book) => {
+      const matches = Object.entries(active).every(([key, value]) => value === "all" || book.dataset[key] === value);
+      book.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    sections.forEach((section) => {
+      section.hidden = !section.querySelector("[data-book]:not([hidden])");
+    });
+    if (results) {
+      results.textContent = visible === books.length
+        ? `Showing all ${visible} books.`
+        : `${visible} ${visible === 1 ? "book" : "books"} found.`;
+    }
+    if (empty) empty.hidden = visible !== 0;
+  };
+
+  tools?.querySelectorAll<HTMLElement>("[data-filter]").forEach((group) => {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>("[data-blog-tag]")];
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      active[group.dataset.filter ?? ""] = button.dataset.blogTag ?? "all";
+      buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      applyFilters();
+      softSwap(sections);
+    }));
+  });
+
   if ("serviceWorker" in navigator) {
     addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
   }

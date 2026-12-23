@@ -11,6 +11,9 @@ export default defineConfig({
   site: "https://blackprince001.github.io",
   output: "static",
   vite: {
+    // Only the dev server uses the default cache. Sharing it with build or check swaps the running dev server onto
+    // production React, which breaks every interactive figure.
+    cacheDir: process.argv.includes("dev") ? undefined : "node_modules/.vite-build",
     build: {
       // Complex Three.js islands share one deliberately lazy chunk. The generated-site
       // audit enforces a stricter raw and gzip budget for every emitted asset.

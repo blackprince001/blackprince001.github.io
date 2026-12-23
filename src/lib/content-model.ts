@@ -2,9 +2,13 @@ import { z } from "astro/zod";
 
 export const projectSchema = z.object({
   name: z.string(),
+  section: z.enum(["products", "agents", "robotics", "vision", "systems"]),
+  /** When it started: "July 2026", or only the year. */
   date: z.string().optional(),
   tags: z.array(z.string()).default([]),
   description: z.union([z.string(), z.array(z.string())]),
+  /** Poster for the large image on the projects page. Without it, the first gallery item is used. */
+  cover: z.string().optional(),
   images: z.array(z.string()).optional(),
   links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
 });

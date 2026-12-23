@@ -1,22 +1,58 @@
 ---
 import ProjectFeature from "../components/astro/ProjectFeature.astro";
-import OpenSourceProjects from "../components/astro/OpenSourceProjects.astro";
+import TagPill from "../components/astro/TagPill.astro";
+import ArrowRightIcon from "../components/astro/ArrowRightIcon.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import "../styles/islands.css";
 import { projects } from "../lib/site-data";
+
+const sections = [
+  { id: "agents", label: "Reinforcement learning" },
+  { id: "robotics", label: "Robotics" },
+  { id: "vision", label: "Computer vision and AI" },
+  { id: "products", label: "Apps and software" },
+  { id: "systems", label: "Systems" },
+].map((section) => ({ ...section, projects: projects.filter((project) => project.section === section.id) }));
 ---
 
-<BaseLayout title="Projects — blackprince" description="Selected systems, research prototypes, and open-source engineering work.">
-  <article class="collection-page">
+<BaseLayout title="Projects — blackprince" description="Research in reinforcement learning, robotics and computer vision, and the software built alongside it.">
+  <article class="collection-page projects-page">
     <header class="collection-header">
       <h1>Projects</h1>
-      <p>Selected systems, research prototypes, and open-source engineering work.</p>
+      <p>My research in reinforcement learning, robotics and computer vision, and the software I build alongside it.</p>
     </header>
-    <section class="featured-projects" aria-label="Featured projects">
-      <div class="project-list">
-        {projects.map((project, index) => <ProjectFeature project={project} index={index} layout="detail" />)}
-      </div>
-    </section>
-    <OpenSourceProjects />
+    <div class="project-filters writing-filters" role="group" aria-label="Filter projects" data-project-filters>
+      <TagPill label={`All (${projects.length})`} button active dataTag="all" />
+      {sections.map(({ id, label, projects }) => <TagPill label={`${label} (${projects.length})`} button dataTag={id} />)}
+    </div>
+    {sections.map(({ id, label, projects }, index) => (
+      <section id={id} class="project-section" data-project-section={id} aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{label}</h2>
+        <ol class="project-list">
+          {projects.map((project, position) => (
+            <li class="project-entry">
+              <ProjectFeature project={project} eager={index === 0 && position === 0} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+    <p class="projects-more"><a class="text-link" href="https://github.com/blackprince001?tab=repositories" target="_blank" rel="noopener noreferrer"><span>More of my code is on GitHub</span><ArrowRightIcon /></a></p>
   </article>
 </BaseLayout>
+
+<script>
+  import { softSwap } from "../lib/soft-swap";
+
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-project-filters] [data-blog-tag]")];
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-project-section]")];
+
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    const active = button.dataset.blogTag ?? "all";
+    buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+    sections.forEach((section) => {
+      section.hidden = active !== "all" && section.dataset.projectSection !== active;
+    });
+    softSwap(sections);
+  }));
+</script>

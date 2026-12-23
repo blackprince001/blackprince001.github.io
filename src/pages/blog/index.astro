@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import ArrowUpRightIcon from "../../components/astro/ArrowUpRightIcon.astro";
+import ArrowRightIcon from "../../components/astro/ArrowRightIcon.astro";
 import TagPill from "../../components/astro/TagPill.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { estimateReadingTime } from "../../lib/content-presentation";
@@ -47,7 +47,7 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
             <span class="entry-title">{entry.data.title}</span>
             <TagPill label={entry.data.tag} />
           </span>
-          <span class="entry-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
+          <span class="entry-arrow" aria-hidden="true"><ArrowRightIcon /></span>
         </a>
       ))}
     </div>
@@ -56,6 +56,8 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
 </BaseLayout>
 
 <script>
+  import { softSwap } from "../../lib/soft-swap";
+
   document.querySelectorAll<HTMLElement>("[data-writing-tools]").forEach((tools) => {
     const input = tools.querySelector<HTMLInputElement>("[data-writing-search]");
     const buttons = [...tools.querySelectorAll<HTMLButtonElement>("[data-blog-tag]")];
@@ -88,9 +90,11 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
 
     input.addEventListener("input", updateResults);
     buttons.forEach((button) => button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
       activeTag = normalize(button.dataset.blogTag ?? "all");
       buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
       updateResults();
+      softSwap(entries);
     }));
 
     updateResults();

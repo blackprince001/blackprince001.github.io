@@ -1,7 +1,140 @@
 [
   {
-    "name": "Flowbench",
+    "name": "Fiha",
+    "section": "products",
+    "date": "December 2026",
+    "tags": [
+      "Swift",
+      "iPhone",
+      "HomeKit",
+      "Voice"
+    ],
+    "description": [
+      "An iPhone app for controlling your home by talking to it. The name is short for Fihankra, the Adinkra symbol for a compound house, which stands for safety.",
+      "You can ask for several things at once and undo them. Risky actions need a tap first, and scenes it makes can lock a door but never unlock one. So far I have only run it on simulated devices."
+    ],
+    "cover": "/project-media/cover-fiha.mp4",
+    "images": [
+      "/fiha/demo.mp4"
+    ],
+    "links": []
+  },
+  {
+    "name": "EdgeNotes",
+    "section": "products",
+    "date": "November 2026",
+    "tags": [
+      "Swift",
+      "macOS"
+    ],
+    "description": [
+      "Sticky notes that sit on the edge of your Mac screen as a small deck of coloured cards. Click a card and the note slides out. Click anywhere else and it slides back.",
+      "Notes can be plain text or checklists. Each one is a Markdown file in iCloud Drive, so they sync between Macs and you can edit them from your phone. The idea came from Hold My Notes."
+    ],
+    "cover": "/project-media/cover-edgenotes.webp",
+    "links": []
+  },
+  {
+    "name": "Gradfile",
+    "section": "products",
+    "date": "September 2026",
+    "tags": [
+      "Go",
+      "React",
+      "Rust",
+      "PostgreSQL"
+    ],
+    "description": [
+      "Gradfile holds a grad school application season in one place: programs, essays, deadlines, professors you have written to and the people recommending you.",
+      "You keep one base statement of purpose and a version of it for each school, then export them as PDFs. Deadlines show up in your own calendar app. You can also connect an AI agent to fill in the tracker and point out what you have missed. A Mac app is in progress."
+    ],
+    "images": [
+      "/featured-projects/gradfile-files.png",
+      "/featured-projects/gradfile-calendar.png",
+      "/featured-projects/gradfile-people.png",
+      "/featured-projects/gradfile-app.png"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://gradfile.pkab.work"
+      }
+    ]
+  },
+  {
+    "name": "Orrery",
+    "section": "products",
+    "date": "September 2026",
+    "tags": [
+      "Rust",
+      "React",
+      "ClickHouse"
+    ],
+    "description": [
+      "Orrery shows what people did in your product, in the order they did it. It collects events from the front end and back end and puts them on one timeline per session.",
+      "It also keeps a catalogue of the events you expect, and lists any that arrive without being described there. The next step is letting AI agents read the same data to answer questions. It is still being built."
+    ],
+    "links": []
+  },
+  {
+    "name": "Renuo",
+    "section": "products",
     "date": "2026",
+    "tags": [
+      "Swift",
+      "iPhone",
+      "iPad"
+    ],
+    "description": [
+      "Renuo keeps track of your subscriptions and tells you before they renew. The home screen shows what this month should cost and what is due next.",
+      "Subscriptions can be in different currencies and still add up to one total in yours. When a payment goes through you confirm what you were really charged, which helps when prices change. There is no account, and your records stay on your devices or in your own iCloud. It is in beta on TestFlight."
+    ],
+    "cover": "/project-media/cover-renuo.webp",
+    "images": [
+      "/featured-projects/renuo-home.png",
+      "/featured-projects/renuo-subscriptions.png",
+      "/featured-projects/renuo-insights.png",
+      "/featured-projects/renuo-confirm.png",
+      "/featured-projects/renuo-dark.png"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://renuo.pkab.work"
+      }
+    ]
+  },
+  {
+    "name": "Learning App",
+    "section": "products",
+    "date": "July 2026",
+    "tags": [
+      "Go",
+      "React",
+      "Rust",
+      "AI"
+    ],
+    "description": [
+      "Give it a book, paper or set of slides and it builds a course from it. It works out which ideas depend on which, then teaches them in that order.",
+      "Lessons cite the page they came from. It quizzes you, asks you to explain things back, and brings topics up again before you forget them. It runs on the web and as a desktop app, and you use your own AI model key."
+    ],
+    "images": [
+      "/featured-projects/learning-canvas.png",
+      "/featured-projects/learning-lesson.png",
+      "/featured-projects/learning-recall.png",
+      "/featured-projects/learning-today.png"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://learning.pkab.work"
+      }
+    ]
+  },
+  {
+    "name": "Flowbench",
+    "section": "products",
+    "date": "July 2026",
     "tags": [
       "Go",
       "Python",
@@ -9,8 +142,8 @@
       "Load Testing"
     ],
     "description": [
-      "An open-source, local-first API and flow testing toolkit. Author a multi-step flow once in YAML or Python, then apply integration, system, load/stress, or soak profiles to the same canonical model. The Go engine is built around goroutine-per-VU concurrency and is documented for 10,000 concurrent virtual users on a single node.",
-      "Every step, protocol phase, extraction, assertion, and retry emits a span, so one result model powers the dashboard, flame graph, and waterfall view. Rate limiting stays honest with throttled as its own outcome class, while an optional target agent records CPU and memory alongside the run to separate generator pressure from target saturation."
+      "Flowbench tests APIs. You describe a sequence of requests once, in YAML or Python, and run it as a quick integration check, a load test or a long soak test.",
+      "Everything runs on your own machine. The engine is written in Go and is built for up to 10,000 virtual users on one node. Each step and retry is timed, so when a run slows down you can open the flame graph or waterfall and see where. An optional agent on the target server records its CPU and memory, which tells you whether the server is struggling or the test machine is."
     ],
     "images": [
       "/featured-projects/flowbench-dashboard.png",
@@ -35,7 +168,8 @@
   },
   {
     "name": "SpeakUp",
-    "date": "2026",
+    "section": "products",
+    "date": "June 2026",
     "tags": [
       "FastAPI",
       "WebSockets",
@@ -43,12 +177,13 @@
       "Real-Time"
     ],
     "description": [
-      "A session-shaped platform for live classroom engagement. A lecturer opens a room; students join with a short code (no account needed) to ask questions anonymously, upvote so the best rise, answer single/multi-select polls with hidden solutions and a peer-instruction re-vote, run think-pair-share, and give presentation feedback. The whole feature set reduces to four primitives: rooms, contribution boards, polls with a reveal state machine, and activity sequencing.",
-      "Each room runs as an in-memory actor on a single asyncio event loop, backed by SQLite (aiosqlite) and rebuilt lazily on restart, no message broker, no threads. FastAPI with native Starlette WebSockets on the backend; React 19 + Vite + TypeScript as an installable PWA with Clerk auth on the front. A deliberate privacy stance separates presence from authorship: the teacher sees who is present, but posts stay anonymous and peers never see who said what."
+      "SpeakUp helps students take part in class without raising a hand. The lecturer opens a room, students join with a short code and no account, and they can ask questions anonymously, upvote each other’s and answer polls.",
+      "Lecturers can also run think-pair-share, or have the class vote, discuss and vote again before the answer is shown. They see who is in the room but never who wrote what. It runs on FastAPI and WebSockets with SQLite for storage, and the React front end can be installed like an app."
     ],
     "images": [
-      "/featured-projects/speakup-1.png",
-      "/featured-projects/speakup-2.png"
+      "/featured-projects/speakup-3.png",
+      "/featured-projects/speakup-2.png",
+      "/featured-projects/speakup-1.png"
     ],
     "links": [
       {
@@ -62,8 +197,38 @@
     ]
   },
   {
-    "name": "Lumen",
+    "name": "Odumsor: Live Power-Outage Map for Ghana",
+    "section": "products",
     "date": "2026",
+    "tags": [
+      "Civic Tech",
+      "React",
+      "PWA",
+      "Community"
+    ],
+    "description": [
+      "Odumsor maps power cuts in Ghana as people report them. Dumsor is what we call the outages: dum is off, sor is on. You report for the area you are standing in, and the map turns red where the power is out and green where it is back.",
+      "One report isn’t enough to change an area. Several people have to agree within six hours, which filters out false alarms. Each area gets its own estimate of when power will return, based on its past outages, and ECG’s published schedules are there too so you can tell planned cuts from the rest."
+    ],
+    "images": [
+      "/featured-projects/odumsor-2.png",
+      "/featured-projects/odumsor-1.png"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://odumsor.com/"
+      },
+      {
+        "label": "About",
+        "url": "https://odumsor.com/about"
+      }
+    ]
+  },
+  {
+    "name": "Lumen",
+    "section": "products",
+    "date": "January 2026",
     "tags": [
       "TypeScript",
       "FastAPI",
@@ -71,8 +236,8 @@
       "RAG"
     ],
     "description": [
-      "A self-hostable research-paper management platform with AI-powered reading assistance, full-text and semantic search, and automatic relationship discovery through citations. Ingests papers directly from arXiv, ACM, IEEE, OpenReview, PMLR, NeurIPS, and friends, or via raw PDF upload, then organises them into hierarchical groups, custom tags, and reading states.",
-      "AI reading is wired to Google Gemini for chat-with-paper sessions (threaded so follow-ups stay scoped), auto-generated summaries, key-findings extraction, and smart highlights. The backend is FastAPI + SQLAlchemy 2 async on PostgreSQL 16 with pgvector for 768-dim semantic search; Celery on Redis handles background ingestion and AI tasks. Frontend is React 19 + Vite + TanStack Query + a TipTap editor, with an integrated PDF.js reader and per-user data isolation behind Google OAuth and JWT."
+      "Lumen is where I keep and read research papers. It imports them from arXiv, ACM, IEEE, OpenReview and other sources, or from a PDF you upload, and sorts them into groups, tags and reading states.",
+      "You can search by keyword or by meaning, follow citations to related papers, and ask questions about a paper while you read it. Gemini writes the summaries and highlights. You can host it yourself: the backend is FastAPI and PostgreSQL with pgvector, and the reader is built on PDF.js."
     ],
     "images": [
       "/featured-projects/lumen-1.png",
@@ -94,7 +259,8 @@
   },
   {
     "name": "AI playing Oware",
-    "date": "2026",
+    "section": "agents",
+    "date": "May 2026",
     "tags": [
       "Reinforcement Learning",
       "DQN",
@@ -102,12 +268,13 @@
       "AlphaZero"
     ],
     "description": [
-      "A custom Oware (Abapa ruleset) engine paired with three RL agents (DQN, PPO, and an AlphaZero-lite trained via MCTS self-play) pitted against a depth-limited Minimax baseline. The post is as much about what failed as what worked: a curriculum that forgets, league self-play that turns inward, and an AlphaZero that never finished its warm-up.",
-      "A round-robin Elo tournament with 100 games per pair settles the order. Minimax-d6 anchors the top, DQN comes second, PPO third, and AlphaZero-lite lands below Random, exactly what an under-trained policy on a 300-ply game with terminal-only reward should look like."
+      "Oware is a West African board game played with 48 seeds. I wrote an engine for the Abapa rules and trained three agents to play it, using DQN, PPO and a small version of AlphaZero. You can play against them in the browser.",
+      "I ranked them in a tournament of 100 games per pair. A plain Minimax search looking six moves ahead won. DQN came second overall and PPO finished further down. The AlphaZero agent ran out of compute early and did worse than random play. The write-up covers what went wrong as well as what worked."
     ],
     "images": [
       "/featured-projects/oware-1.png",
       "/featured-projects/oware-2.png",
+      "/oware/elo_tournament.png",
       "/featured-projects/oware-3.png",
       "/featured-projects/oware-4.png",
       "/featured-projects/oware-5.png"
@@ -128,97 +295,23 @@
     ]
   },
   {
-    "name": "Real-Time Traffic Density Estimation",
-    "date": "2026",
-    "tags": [
-      "Computer Vision",
-      "PyTorch",
-      "Real-Time"
-    ],
-    "description": [
-      "A two-stage pipeline for traffic monitoring. The first stage pairs an object detector with a spatial logic layer that filters detections against a precomputed road mask, so only on-road vehicles contribute to density measurements.",
-      "The second stage consumes the cleaned telemetry and forecasts short-horizon density with an LSTM, GRU, or TCN. Benchmarked across multiple YOLO variants and RT-DETR on hardware ranging from embedded boards to GPU servers."
-    ],
-    "images": [
-      "/traffic-pipeline/infra.png",
-      "/traffic-pipeline/rtdetr-l_clip1.mp4"
-    ],
-    "links": [
-      {
-        "label": "arXiv",
-        "url": "https://arxiv.org/abs/2610.14326"
-      },
-      {
-        "label": "Write-up",
-        "url": "/blog/vision"
-      },
-      {
-        "label": "Github",
-        "url": "https://github.com/blackprince001/acvp"
-      }
-    ]
-  },
-  {
-    "name": "AWS IoT Greengrass for Predictive Maintenance",
-    "date": "2026",
-    "tags": [
-      "Edge Computing",
-      "IIoT",
-      "AWS",
-      "MLOps"
-    ],
-    "description": [
-      "A hybrid cloud-edge architecture for industrial predictive maintenance, integrating local ML inference with selective cloud synchronization through AWS IoT Core and Greengrass v2.",
-      "Empirically validated against a cloud-only baseline on real AWS infrastructure. The proposed configuration cuts cloud-bound bandwidth by 86.8% and decision latency by 256× (from 23.1 ms cloud round-trip to 0.09 ms local inference), while maintaining an anomaly-class F1 of 0.84 with 91% recall at the edge, even with the cloud disconnected."
-    ],
-    "links": [
-      {
-        "label": "arXiv",
-        "url": "https://arxiv.org/abs/2610.14815"
-      }
-    ]
-  },
-  {
-    "name": "Odumsor: Live Power-Outage Map for Ghana",
-    "date": "2026",
-    "tags": [
-      "Civic Tech",
-      "React",
-      "PWA",
-      "Community"
-    ],
-    "description": [
-      "A community-built platform that turns Ghana's power instability (locally called dumsor) into something legible. Anyone can log Dum (power out) or Sor (power on) for their zone, location-gated so users can only report on areas they're physically inside. Confirmed outages turn red on the map, restored zones turn green, untouched areas stay grey until enough reports come in.",
-      "Status is crowd-verified: the platform aggregates reports from the last six hours and requires multiple agreeing voices before flipping a zone, so single false alarms get filtered out. Restoration ETAs are computed per-zone from each area's own outage history, and official ECG load-management schedules sit alongside live reports so you can tell what's planned from what isn't."
-    ],
-    "images": [
-      "/featured-projects/odumsor-1.png",
-      "/featured-projects/odumsor-2.png"
-    ],
-    "links": [
-      {
-        "label": "Website",
-        "url": "https://odumsor.com/"
-      },
-      {
-        "label": "About",
-        "url": "https://odumsor.com/about"
-      }
-    ]
-  },
-  {
     "name": "Dynamic Network Traffic Shaping Agent",
-    "date": "2026",
+    "section": "agents",
+    "date": "March 2026",
     "tags": [
       "Reinforcement Learning",
       "Networking",
       "ns-3"
     ],
     "description": [
-      "Replaced static Token Bucket Filter (TBF) shapers with a PPO agent that observes shifting network conditions and adjusts rate limits in real time. A Python Gymnasium environment talks to an ns-3 C++ simulator over stdin/stdout pipes, normalizing raw telemetry (queue occupancy, throughput, drop count) into a stable 4D state vector governing continuous action spaces in the 40–90 Mbps range.",
-      "Training is accelerated by swapping heavy ns-3 compilation for a mock simulator driven by an Ornstein-Uhlenbeck process that mimics bursty internet traffic. A/B tested against fixed baselines on real-world Cloudflare Radar data, showing near-zero queue drops and latency spikes even at 200% out-of-distribution intensity."
+      "Networks often cap traffic at a fixed rate, which is too low at busy times and too high at quiet ones. I trained a PPO agent to keep adjusting the cap, using the queue, throughput and dropped packets it sees in the ns-3 network simulator.",
+      "I tested it against fixed limits using daily traffic patterns from Cloudflare Radar. On normal traffic it kept queues and packet loss close to zero. At three times that traffic it still dropped packets, mostly in short bursts at the peaks. Most of the training used a simpler stand-in for ns-3, because running the real one at every step was too slow."
     ],
-    "images": [],
+    "cover": "/project-media/cover-shaping.webp",
+    "images": [
+      "/traffic-shaper/ab_ai_narrow-intense200_summary_summary.png",
+      "/traffic-shaper/ab_ai_wide-intense200_summary_summary.png"
+    ],
     "links": [
       {
         "label": "Paper",
@@ -236,19 +329,25 @@
   },
   {
     "name": "Adaptive Traffic Signal Control Grid",
-    "date": "2025",
+    "section": "agents",
+    "date": "December 2025",
     "tags": [
       "Reinforcement Learning",
       "PPO",
       "Simulation"
     ],
     "description": [
-      "Formulated traffic signal control as an MDP and trained a PPO agent that outperforms traditional fixed-time controllers, reducing wait times by 96.1% on the heavy-traffic evaluation run. Curriculum learning steps through three scenarios (single intersection → arterial road → 2×2 grid) with W&B model versioning and artifact tracking.",
-      "Custom simulator grounded in the Intelligent Driver Model (IDM) accounts for non-linear vehicle dynamics, braking inertia, and shockwave propagation. The continuous reward function balances throughput efficiency, squared-queue congestion penalties, and fairness (delay-tracking) to eliminate “starvation” of low-density lanes. Scaling from a single node to a 2×2 grid produced emergent “Green Wave” synchronization and perimeter gating under saturation (>1200 veh/hr)."
+      "A PPO agent that controls traffic lights by watching the queues. At a single intersection it cut the average wait from 6.5 seconds to 0.3, a 96.1% drop, compared with lights on a fixed 60-second cycle.",
+      "I wrote the simulator myself so that cars brake and pull away realistically. Training moved from one intersection to a main road and then to a 2×2 grid. On the main road, neighbouring lights learned to turn green in sequence, though nothing in the code told them to. The reward also counts delay, so quiet lanes don’t get left waiting."
     ],
+    "cover": "/project-media/cover-traffic.mp4",
     "images": [
+      "/atscs/scenario-c.mp4",
+      "/atscs/scenario-a.mp4",
+      "/atscs/scenario-b.mp4",
+      "/atscs/idm-sim.mp4",
       "/atscs/policy.png",
-      "/atscs/flow.png"
+      "https://youtu.be/crltpzIY_fg"
     ],
     "links": [
       {
@@ -263,19 +362,24 @@
   },
   {
     "name": "DQN Agent for Territory Capture (Flood-It)",
-    "date": "2025",
+    "section": "agents",
+    "date": "December 2025",
     "tags": [
       "Reinforcement Learning",
       "DQN",
       "React"
     ],
     "description": [
-      "Trained a DQN with an MLP policy via Stable Baselines3 to master a 6-color, 6^56 state-space grid game, achieving a 46-game win streak against random opponents. Custom Gymnasium environment with H×W×C one-hot encoded tensors so the network processes spatial relationships categorically.",
-      "Deployed the model into an interactive web app (React + FastAPI + WebSockets) that surfaces raw inference Q-values in real time. Overcame a player-perspective training mismatch by applying dynamic horizontal/vertical tensor flips on the backend prior to inference, with no model retraining needed."
+      "Flood-It is a two-player game where you capture territory by picking colours. I trained a DQN agent to play it on an 8×7 board with six colours, and it won 46 games in a row against a random opponent.",
+      "You can play it in the browser and see how it scored each colour before it moved. The agent only ever trained from the top-left corner but plays you from the bottom-right, so the server flips the board before asking it for a move. That saved training it again."
     ],
+    "cover": "/project-media/cover-floodit.mp4",
     "images": [
-      "/featured-projects/floodit-1.png",
-      "/featured-projects/floodit-2.png"
+      "/rl-filler/gameplay.mp4",
+      "/rl-filler/training.mp4",
+      "/featured-projects/floodit-2.png",
+      "/rl-filler/ai.mp4",
+      "/featured-projects/floodit-1.png"
     ],
     "links": [
       {
@@ -294,7 +398,8 @@
   },
   {
     "name": "Humanoid Balancing Policy with MjLab",
-    "date": "2025",
+    "section": "robotics",
+    "date": "November 2025",
     "tags": [
       "Reinforcement Learning",
       "Robotics",
@@ -303,14 +408,14 @@
       "mjlab"
     ],
     "description": [
-      "A stabilizing control policy for the 29-DOF Unitree G1 humanoid trained with PPO and a small Actor-Critic network (512 → 256 → 128). Built on the mjlab framework with MuJoCo Warp to simulate 4,096 parallel environments directly on the GPU, bypassing CPU bottlenecks.",
-      "Modified pre-existing walking task algorithms by constraining velocity commands to zero and tightening reference-pose standard deviations to shape a “minimum energy basin” reward. Domain randomization across friction, mass, and actuator gains, plus NaN guards on qpos/qvel to catch numerical instabilities without crashing training."
+      "I taught a simulated Unitree G1, a humanoid robot with 29 joints, to stand still without falling. Without a controller it collapses straight away.",
+      "It was trained with PPO in mjlab, which runs 4,096 copies of the robot at once on a GPU. I started from the walking task, set the target speed to zero and rewarded the robot for holding its pose. Friction, mass and motor strength changed between runs so it couldn’t rely on one exact setup."
     ],
+    "cover": "/project-media/cover-humanoid.mp4",
     "images": [
-      "https://youtu.be/jo5zx4osVn4?si=fAlG-AR2Kh3uzVQ_",
-      "/robotics/no_policy.mp4",
-      "/robotics/wobbly.mp4",
       "/robotics/standing_policy.mp4",
+      "/robotics/no_policy.mp4",
+      "https://youtu.be/jo5zx4osVn4",
       "/robotics/render.png"
     ],
     "links": [
@@ -323,64 +428,29 @@
         "url": "https://github.com/blackprince001/mj-experiments"
       },
       {
-        "label": "Youtube",
+        "label": "YouTube",
         "url": "https://youtu.be/jo5zx4osVn4?si=96GdSbOWgQ2Qp3pB"
       }
     ]
   },
   {
-    "name": "PolyglotRAG",
-    "date": "2025",
-    "tags": [
-      "Rust",
-      "RAG",
-      "Vector Search"
-    ],
-    "description": [
-      "A high-performance, locally-run RAG engine in Rust that unifies and makes searchable a wide array of personal knowledge sources (websites, YouTube transcripts, PDFs, and audio) through a single semantically searchable vector database.",
-      "Modular, pipeline-based architecture centered on an event scheduler, so new data sources (“pipes”) and processing logic drop in without touching the core. Multi-threaded ingestion writes through shared memory to a chunker/embedder, vectors land in PGVector, and a REST query API exposes low-latency cosine-similarity retrieval."
-    ],
-    "links": [
-      {
-        "label": "GitHub",
-        "url": "https://github.com/blackprince001/polyglot-rag"
-      }
-    ]
-  },
-  {
-    "name": "Predictive Maintenance for Mud Pumps",
-    "date": "2025",
-    "tags": [
-      "Time Series",
-      "XGBoost",
-      "Feature Engineering"
-    ],
-    "description": [
-      "A failure-forecasting pipeline for two industrial mud pumps. The first cut produced suspiciously perfect 98% accuracy, a red flag that surfaced two forms of data leakage: trivial prediction (the model just spotted pumps already stopped via Speed = 0) and random-split evaluation that let the model train on future data to “predict” the past.",
-      "Fixing both required a stricter framing of the question (“is the pump showing signs it is *about* to fail?”) and a chronological, time-aware validation split that simulates real deployment. After a deep-learning detour with LSTMs, the final approach leans on rolling-window features (mean, std over 24h) and tree-based models (Random Forest, XGBoost) for a more honest baseline."
-    ],
-    "links": [
-      {
-        "label": "GitHub",
-        "url": "https://github.com/blackprince001/mud-pump-failure-forecasting"
-      }
-    ]
-  },
-  {
     "name": "Autonomous Navigation with SLAM",
-    "date": "2024",
+    "section": "robotics",
+    "date": "November 2024",
     "tags": [
       "ROS2",
       "Robotics",
       "Gazebo"
     ],
     "description": [
-      "An autonomous navigation stack for a precision-agriculture robot built on ROS/ROS2, with A* and Dynamic Window Approach (DWA) running on custom navigation controllers. Cut navigation errors significantly during in-field trials.",
-      "Authored a differential-drive controller, a keyboard teleop controller, and a custom model-based Farmland environment for navigation. Built high-fidelity agricultural simulation environments in Gazebo with custom crop models, achieving high correlation with real-world robot behaviour for the vision-based detection systems."
+      "A wheeled farm robot that maps its surroundings and drives itself around them, built in ROS. It plans a route with A* and steers around obstacles with the Dynamic Window Approach.",
+      "I wrote the wheel controller, the keyboard controls and a bumpy farmland world with crops to test it in Gazebo. The same simulation was used to work on its camera-based detection."
     ],
     "images": [
-      "https://youtu.be/PFf42d8XLMU?si=sXH40y9FvulGgdvr",
-      "/robotics/wheeler.png"
+      "https://youtu.be/PFf42d8XLMU",
+      "/featured-projects/slam-3.jpg",
+      "/featured-projects/slam-1.jpg",
+      "/featured-projects/slam-2.jpg"
     ],
     "links": [
       {
@@ -392,13 +462,14 @@
         "url": "https://github.com/blackprince001/sim_robot"
       },
       {
-        "label": "Youtube",
+        "label": "YouTube",
         "url": "https://youtu.be/PFf42d8XLMU?si=sXH40y9FvulGgdvr"
       }
     ]
   },
   {
     "name": "Armbot: ROS Transforms on a Custom Arm",
+    "section": "robotics",
     "date": "2024",
     "tags": [
       "ROS1",
@@ -407,12 +478,13 @@
       "Simulation"
     ],
     "description": [
-      "A custom arm robot dropped into a ROS1 workspace to make transform mechanics concrete. The TF tree is the star: each joint publishes its own frame, the chain composes into the end-effector pose, and the same arithmetic that looks abstract in slides becomes a visualizable graph in rviz.",
-      "Done alongside the SLAM coursework, so the same TF intuition (frames, parents, time-stamped lookups) carries straight over to localization and mapping work."
+      "A small robot arm with four joints that I built in simulation to understand how ROS tracks position. Each joint has its own coordinate frame, and chaining them together gives you the position of the arm’s tip.",
+      "That is hard to picture from slides. Here you move a slider and watch the frames shift in RViz. I made it while studying SLAM, which depends on the same idea."
     ],
     "images": [
-      "https://youtu.be/AgszF7tCzN8?si=a-uts_f_mB27MkN5",
-      "/robotics/arm.png"
+      "https://youtu.be/AgszF7tCzN8",
+      "/featured-projects/armbot-2.jpg",
+      "/featured-projects/armbot-1.jpg"
     ],
     "links": [
       {
@@ -426,40 +498,139 @@
     ]
   },
   {
-    "name": "Patio",
-    "date": "2024",
+    "name": "Real-Time Traffic Density Estimation",
+    "section": "vision",
+    "date": "April 2026",
     "tags": [
-      "Go",
-      "Systems",
-      "Networking"
+      "Computer Vision",
+      "PyTorch",
+      "Real-Time"
     ],
     "description": [
-      "A lightweight, configurable reverse-proxy gateway in Go. Sits between clients and one or more origin servers or microservices, providing rate limiting and request/response modification.",
-      "Built around concurrent request handling, token-bucket rate limiting, and a customizable middleware chain. Implements the circuit-breaker pattern, response caching, and fair rate limiting."
+      "This measures how busy a road is from camera footage. A detector finds the vehicles, and a second step keeps only the ones on the road, so parked cars don’t inflate the count.",
+      "Those counts feed a model that predicts traffic a short time ahead. I compared ten detectors and found the choice made little difference to accuracy. The LSTM, GRU and TCN forecasters were also close, with GRU slightly in front."
+    ],
+    "cover": "/project-media/cover-density.mp4",
+    "images": [
+      "/traffic-pipeline/rtdetr-l_clip1.mp4",
+      "/traffic-pipeline/val_pred_best.jpg",
+      "/traffic-pipeline/pipeline_yolov5l_gru.mp4",
+      "/traffic-pipeline/infra.png",
+      "/traffic-pipeline/metric_curves.png"
+    ],
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2610.14326"
+      },
+      {
+        "label": "Write-up",
+        "url": "/blog/vision"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/blackprince001/acvp"
+      }
+    ]
+  },
+  {
+    "name": "AWS IoT Greengrass for Predictive Maintenance",
+    "section": "vision",
+    "date": "2026",
+    "tags": [
+      "Edge Computing",
+      "IIoT",
+      "AWS",
+      "MLOps"
+    ],
+    "description": [
+      "Factory machines can send all their sensor data to the cloud to be checked for faults, but that is slow and uses a lot of bandwidth. This setup runs the model next to the machine and sends only what the cloud needs, using AWS IoT Core and Greengrass.",
+      "We compared it with a cloud-only version on real AWS infrastructure. It sent 86.8% less data and made decisions in 0.09 ms instead of 23.1 ms. It caught 91% of the anomalies, with an F1 score of 0.84, and kept working when the cloud connection was cut."
+    ],
+    "links": [
+      {
+        "label": "arXiv",
+        "url": "https://arxiv.org/abs/2610.14815"
+      }
+    ]
+  },
+  {
+    "name": "Predictive Maintenance for Mud Pumps",
+    "section": "vision",
+    "date": "November 2025",
+    "tags": [
+      "Time Series",
+      "XGBoost",
+      "Feature Engineering"
+    ],
+    "description": [
+      "A model that tries to warn you before an industrial mud pump fails. My first version was 98% accurate, which was too good to be true. It was mostly spotting pumps that had already stopped, and it had seen future data during training.",
+      "I changed the question to whether a pump is about to fail, and tested only on data from after the training period. I tried LSTMs, then settled on Random Forest and XGBoost using 24-hour averages and variation. The results are less impressive and more honest."
     ],
     "links": [
       {
         "label": "GitHub",
-        "url": "https://github.com/blackprince001/patio"
+        "url": "https://github.com/blackprince001/mud-pump-failure-forecasting"
+      }
+    ]
+  },
+  {
+    "name": "PolyglotRAG",
+    "section": "systems",
+    "date": "May 2025",
+    "tags": [
+      "Rust",
+      "RAG",
+      "Vector Search"
+    ],
+    "description": [
+      "A search engine for your own material. It takes websites, YouTube transcripts, PDFs and audio, and lets you search all of it by meaning from one place. It is written in Rust and runs on your machine.",
+      "Each type of source is a separate plug-in, so adding one doesn’t touch the rest. Text is split up, embedded and stored in PostgreSQL with pgvector, and you query it through a REST API."
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/blackprince001/polyglot-rag"
       }
     ]
   },
   {
     "name": "Octopush",
-    "date": "2024",
+    "section": "systems",
+    "date": "November 2024",
     "tags": [
       "Go",
       "Systems",
       "Concurrency"
     ],
     "description": [
-      "A pluggable concurrent HTTP file server in Go with faster file retrieval. Built with the Gin router and GORM for persistence, using goroutines and channels for parallel uploads and downloads.",
-      "Implements chunked transfer encoding and a custom memory pool tuned for large-file handling, so neither the kernel nor the heap becomes the bottleneck."
+      "A file server in Go that handles many uploads and downloads at the same time.",
+      "Large files are sent in chunks and memory is reused between transfers, so big files don’t fill up the RAM. It uses Gin for routing and GORM for the database."
     ],
     "links": [
       {
         "label": "GitHub",
         "url": "https://github.com/blackprince001/octopush"
+      }
+    ]
+  },
+  {
+    "name": "Patio",
+    "section": "systems",
+    "date": "October 2024",
+    "tags": [
+      "Go",
+      "Systems",
+      "Networking"
+    ],
+    "description": [
+      "A small gateway, written in Go, that sits in front of your servers. It passes requests on, limits how many each client can make and can change requests and responses along the way.",
+      "It also caches responses and stops sending traffic to a server that keeps failing. You can add your own steps as middleware."
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/blackprince001/patio"
       }
     ]
   }
