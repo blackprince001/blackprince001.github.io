@@ -84,6 +84,15 @@ const nav = [
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={resolvedSocialImageAlt} />
     <title>{title}</title>
+    <script is:inline>
+      // The cross-fade only helps when it follows the tap. If the page took a while to arrive,
+      // or this is back or forward, show it straight away.
+      addEventListener("pagereveal", (event) => {
+        const slow = performance.now() > 250;
+        const returning = globalThis.navigation?.activation?.navigationType === "traverse";
+        if (slow || returning) event.viewTransition?.skipTransition();
+      });
+    </script>
     {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} />}
   </head>
   <body>

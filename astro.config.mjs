@@ -10,6 +10,8 @@ import remarkNormalizePublicPaths from "./src/lib/remark-normalize-public-paths.
 export default defineConfig({
   site: "https://blackprince001.github.io",
   output: "static",
+  // Pages linked on screen load in the background, so opening one is immediate.
+  prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   vite: {
     // Only the dev server uses the default cache. Sharing it with build or check swaps the running dev server onto
     // production React, which breaks every interactive figure.
