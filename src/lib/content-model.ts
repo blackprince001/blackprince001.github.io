@@ -10,6 +10,8 @@ export const projectSchema = z.object({
   /** Poster for the large image on the projects page. Without it, the first gallery item is used. */
   cover: z.string().optional(),
   images: z.array(z.string()).optional(),
+  /** GitHub usernames of the people who made it, for projects made with someone else. */
+  makers: z.array(z.string()).optional(),
   links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
 });
 

@@ -69,6 +69,17 @@ const srcset = (preview: string) => `${preview}-640.webp 640w, ${preview}-1200.w
     <p class="project-meta">{project.tags.join(", ")}</p>
     <div class="project-copy">
       {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      {project.makers && (
+        <p class="project-makers">
+          Made with love by
+          {project.makers.map((login) => (
+            <a href={`https://github.com/${login}`} target="_blank" rel="noopener noreferrer">
+              <img src={`https://github.com/${login}.png?size=48`} alt="" width="20" height="20" loading="lazy" decoding="async" />
+              {login}
+            </a>
+          ))}
+        </p>
+      )}
       <div class="project-links">
         {project.links.map((link) => (
           <a

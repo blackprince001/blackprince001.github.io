@@ -77,6 +77,36 @@
     "links": []
   },
   {
+    "name": "Rebar",
+    "section": "products",
+    "date": "September 2026",
+    "tags": [
+      "React Native",
+      "iPhone",
+      "Design"
+    ],
+    "description": [
+      "A workout log you share with friends. You write down your sets while you train, and see what the people you follow did today.",
+      "It also shows which muscles you have trained this week, explains how to do a lift, and lets you start a leaderboard with the people you train with. It was started by thesarfo, who built most of it. I redesigned the app, made the new logo and rebuilt the website. It is free, and in beta on TestFlight."
+    ],
+    "cover": "/project-media/cover-rebar.webp",
+    "images": [
+      "/featured-projects/rebar-log.png",
+      "/featured-projects/rebar-plans.png",
+      "/featured-projects/rebar-week.png"
+    ],
+    "makers": [
+      "thesarfo",
+      "blackprince001"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://rebar.thesarfo.com"
+      }
+    ]
+  },
+  {
     "name": "Renuo",
     "section": "products",
     "date": "August 2026",
