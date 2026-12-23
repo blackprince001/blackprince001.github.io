@@ -17,5 +17,7 @@ export function getSocialImagePath(pathname: string): string {
   if (normalizedPath.startsWith("/publications")) return `${SOCIAL_IMAGE_ROOT}/manuscripts.png`;
   if (normalizedPath.startsWith("/reading")) return `${SOCIAL_IMAGE_ROOT}/reading.png`;
 
+  if (normalizedPath.startsWith("/about")) return `${SOCIAL_IMAGE_ROOT}/about.png`;
+
   return `${SOCIAL_IMAGE_ROOT}/default.png`;
 }

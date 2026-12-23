@@ -4,9 +4,11 @@ import ArrowRightIcon from "../../components/astro/ArrowRightIcon.astro";
 import TagPill from "../../components/astro/TagPill.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { estimateReadingTime } from "../../lib/content-presentation";
+import { getSeries } from "../../lib/series";
 
-const writing = (await getCollection("writing", ({ data }) => !data.draft))
+const writing = (await getCollection("writing", ({ data }) => import.meta.env.DEV || !data.draft))
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+const series = await getSeries();
 const tags = [...new Set(writing.map((entry) => entry.data.tag))].sort();
 const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "numeric" });
 ---
@@ -15,6 +17,14 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
   <article class="index-page">
     <h1>Writing</h1>
     <p>Research notes, engineering essays, and works in progress from the systems I build and the questions I keep returning to.</p>
+    <section class="series-list" aria-label="Series">
+      {series.map(({ id, title, description, posts }) => (
+        <details class="series" id={`series-${id}`}>
+          <summary><span class="series__title">{title}</span><span class="series__about">{description}</span><span class="series__count">{posts.length} parts</span></summary>
+          <ol>{posts.map((post) => <li><a href={post.href}>{post.title}</a></li>)}</ol>
+        </details>
+      ))}
+    </section>
     <div class="writing-tools" data-writing-tools>
       <div class="writing-field">
         <label for="writing-search">Search writing</label>
@@ -45,7 +55,9 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
           </span>
           <span class="entry-main">
             <span class="entry-title">{entry.data.title}</span>
-            <TagPill label={entry.data.tag} />
+            {entry.data.draft
+              ? <span class="tag-list"><TagPill label={entry.data.tag} /><TagPill label="Draft" /></span>
+              : <TagPill label={entry.data.tag} />}
           </span>
           <span class="entry-arrow" aria-hidden="true"><ArrowRightIcon /></span>
         </a>
@@ -54,6 +66,12 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
     <p class="writing-empty" data-writing-empty hidden>No articles match this search and topic.</p>
   </article>
 </BaseLayout>
+
+<script>
+  // A link from a post opens the series it points to.
+  const linked = location.hash.startsWith("#series-") && document.getElementById(location.hash.slice(1));
+  if (linked instanceof HTMLDetailsElement) linked.open = true;
+</script>
 
 <script>
   import { softSwap } from "../../lib/soft-swap";

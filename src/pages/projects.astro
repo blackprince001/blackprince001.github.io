@@ -5,32 +5,41 @@ import ArrowRightIcon from "../components/astro/ArrowRightIcon.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { projects } from "../lib/site-data";
 
-const sections = [
+const topics = [
   { id: "agents", label: "Reinforcement learning" },
   { id: "robotics", label: "Robotics" },
   { id: "vision", label: "Computer vision and AI" },
   { id: "products", label: "Apps and software" },
   { id: "systems", label: "Systems" },
-].map((section) => ({ ...section, projects: projects.filter((project) => project.section === section.id) }));
+].map((topic) => ({ ...topic, count: projects.filter((project) => project.section === topic.id).length }));
+const topicLabel = (id: string) => topics.find((topic) => topic.id === id)?.label ?? id;
+
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const yearOf = (date: string) => Number(date.slice(-4));
+// Newest first. A date with only a year goes to the end of that year.
+const ordered = [...projects].sort((a, b) =>
+  yearOf(b.date) - yearOf(a.date) || months.indexOf(b.date.split(" ")[0]) - months.indexOf(a.date.split(" ")[0]));
+const years = [...new Set(ordered.map((project) => yearOf(project.date)))]
+  .map((year) => ({ year, projects: ordered.filter((project) => yearOf(project.date) === year) }));
 ---
 
-<BaseLayout title="Projects — blackprince" description="Research in reinforcement learning, robotics and computer vision, and the software built alongside it.">
+<BaseLayout title="Projects — blackprince" description="Apps and software, and research in reinforcement learning, robotics and computer vision.">
   <article class="collection-page projects-page">
     <header class="collection-header">
       <h1>Projects</h1>
-      <p>My research in reinforcement learning, robotics and computer vision, and the software I build alongside it.</p>
+      <p>The software I build, and my research in reinforcement learning, robotics and computer vision.</p>
     </header>
     <div class="project-filters writing-filters" role="group" aria-label="Filter projects" data-project-filters>
       <TagPill label={`All (${projects.length})`} button active dataTag="all" />
-      {sections.map(({ id, label, projects }) => <TagPill label={`${label} (${projects.length})`} button dataTag={id} />)}
+      {topics.map(({ id, label, count }) => <TagPill label={`${label} (${count})`} button dataTag={id} />)}
     </div>
-    {sections.map(({ id, label, projects }, index) => (
-      <section id={id} class="project-section" data-project-section={id} aria-labelledby={`${id}-title`}>
-        <h2 id={`${id}-title`}>{label}</h2>
+    {years.map(({ year, projects }, index) => (
+      <section class="project-section" data-project-year aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
         <ol class="project-list">
           {projects.map((project, position) => (
-            <li class="project-entry">
-              <ProjectFeature project={project} eager={index === 0 && position === 0} />
+            <li class="project-entry" data-project-topic={project.section}>
+              <ProjectFeature project={project} topic={topicLabel(project.section)} eager={index === 0 && position === 0} />
             </li>
           ))}
         </ol>
@@ -44,15 +53,19 @@ const sections = [
   import { softSwap } from "../lib/soft-swap";
 
   const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-project-filters] [data-blog-tag]")];
-  const sections = [...document.querySelectorAll<HTMLElement>("[data-project-section]")];
+  const years = [...document.querySelectorAll<HTMLElement>("[data-project-year]")];
+  const entries = [...document.querySelectorAll<HTMLElement>("[data-project-topic]")];
 
   buttons.forEach((button) => button.addEventListener("click", () => {
     if (button.getAttribute("aria-pressed") === "true") return;
     const active = button.dataset.blogTag ?? "all";
     buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-    sections.forEach((section) => {
-      section.hidden = active !== "all" && section.dataset.projectSection !== active;
+    entries.forEach((entry) => {
+      entry.hidden = active !== "all" && entry.dataset.projectTopic !== active;
     });
-    softSwap(sections);
+    years.forEach((year) => {
+      year.hidden = !year.querySelector("[data-project-topic]:not([hidden])");
+    });
+    softSwap(years);
   }));
 </script>

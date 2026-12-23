@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { ArticleDiscoveryLink } from "./content-presentation";
+import { getSeriesPlace } from "./series";
 
 interface Candidate {
   href: string;
@@ -25,15 +26,18 @@ async function getCandidates(): Promise<Candidate[]> {
   ];
 }
 
-/** Picks what to read next: shared topics first, then the same section, then the closest date. */
+/** Picks what to read next: shared topics first, then the same section, then the closest date.
+    Leaves out the posts either side of it in a series, which are already linked. */
 export async function getRelatedReading(href: string): Promise<ArticleDiscoveryLink[]> {
   const candidates = await getCandidates();
   const current = candidates.find((candidate) => candidate.href === href);
   if (!current) return [];
 
+  const place = await getSeriesPlace(href);
+  const linked = [place?.previous?.href, place?.next?.href];
   const topics = new Set(current.tags.map((tag) => tag.toLowerCase()));
   return candidates
-    .filter((candidate) => candidate !== current)
+    .filter((candidate) => candidate !== current && !linked.includes(candidate.href))
     .map((candidate) => {
       const shared = candidate.tags.filter((tag) => topics.has(tag.toLowerCase()));
       return {

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "machine-learning",
+    "title": "Machine learning",
+    "description": "From fitting a straight line to combining many models.",
+    "posts": ["normal-equation", "grad-descent", "logistic", "bvtd", "support-vector-machines", "decision-trees", "ensemble-learning", "pca"]
+  },
+  {
+    "id": "robotics",
+    "title": "Robotics",
+    "description": "How robots are described, how they move, and how they learn to stand.",
+    "posts": ["c-space", "rigid-body-motions", "odom", "design2robot", "standing_robot"]
+  }
+]
