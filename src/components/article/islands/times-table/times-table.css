@@ -1,0 +1,193 @@
+/* Figures for the times-table post. Neutrals come from the site's tokens. Through the whole post
+   blue is the guess, orange is the miss, and a grey square is right. */
+.tt, .tt-small, .tt-full, [class^="tt-word--"] {
+  --guess: #2a78d6; --wrong: #eb6834; --right: #efefef;
+  --guess-text: #2166bd; --miss-text: #b8480f;
+  --strongest: 70%; /* keeps the numbers readable on the darkest squares */
+}
+@media (prefers-color-scheme: dark) {
+  .tt, .tt-small, .tt-full, [class^="tt-word--"] {
+    --guess: #3987e5; --wrong: #e0602c; --right: #383838;
+    --guess-text: #6aa7f0; --miss-text: #f08a5c;
+    --strongest: 60%;
+  }
+}
+.tt-word--guess { color: var(--guess-text); }
+.tt-word--miss { color: var(--miss-text); }
+
+.tt, .tt-small, .tt-full { color: var(--ink); font-family: var(--label-font); font-size: var(--caption-size); }
+.tt .component-button, .tt-small .component-button { font-family: inherit; }
+.tt {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: center;
+}
+@media (max-width: 52rem) {
+  .tt { grid-template-columns: minmax(0, 1fr); }
+}
+
+.tt p, .tt-small p { margin: 0 !important; font-size: inherit; line-height: 1.5; }
+.tt-grid { display: grid; gap: 2px; }
+.tt-row { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; }
+.tt-head, .tt-cell {
+  display: grid; place-items: center; aspect-ratio: 1;
+  font-family: var(--label-font); font-size: clamp(0.6875rem, 2.6vw, 0.875rem); font-variant-numeric: tabular-nums;
+}
+.tt-head { color: var(--muted); }
+.tt-head[data-on="true"] { color: var(--ink); font-weight: 600; }
+.tt-cell { border-radius: 0.2rem; background: color-mix(in srgb, var(--wrong) calc(var(--strength) * var(--strongest)), var(--right)); cursor: pointer; }
+.tt-cell[data-hidden="true"] { box-sizing: border-box; border: 2px dashed var(--ink); }
+.tt-cell[data-on="true"] { outline: 2px solid var(--ink); outline-offset: -1px; }
+.tt-cell:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; z-index: 1; }
+
+.tt-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1.5rem; margin-top: 1rem; color: var(--muted); font-size: var(--metadata-size); }
+.tt-key { display: inline-flex; align-items: center; gap: 0.6rem; }
+.tt-swatch { width: 1rem; height: 1rem; border-radius: 0.2rem; background: color-mix(in srgb, var(--wrong) calc(var(--strength) * var(--strongest)), var(--right)); }
+.tt-swatch[data-hidden="true"] { border: 2px dashed var(--ink); background: none; }
+
+.tt-panel { display: grid; gap: 1.5rem; }
+.tt-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tt-actions .component-button { min-height: 2.75rem; font-size: var(--caption-size); }
+
+.tt .tt-detail, .tt-small .tt-detail { min-height: 1.5em; margin-top: 0.9rem !important; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Tall enough for the last stage, so the table doesn't move as the panel fills in. */
+.tt-panel--steps { align-content: center; min-height: 30rem; gap: 1.75rem; }
+.tt-panel--steps .component-button--quiet:first-child { margin-left: -0.85rem; }
+@media (max-width: 52rem) {
+  .tt-panel--steps { align-content: start; min-height: 0; }
+  .tt .tt-detail:empty, .tt-actions--slot:empty { display: none; }
+  /* Out of the way, but still there for screen readers to announce the answer. */
+  .tt .tt-answer:empty { position: absolute; }
+  .article-body > .interactive-island:has(.tt, .tt-small) { margin-block: 2.25rem; }
+}
+.tt-message { font-size: 1.125rem !important; line-height: 1.5 !important; text-wrap: pretty; }
+.tt-tallies { display: grid; gap: 1.25rem; }
+.tt-tally { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font-variant-numeric: tabular-nums; }
+.tt-bar { flex: 0 0 100%; height: 0.4rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--soft) 30%, transparent); }
+.tt-bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; }
+.tt-questions { display: grid; gap: 0.9rem; }
+.tt-question { min-height: 2.75rem; border: 0; border-radius: 0.35rem; padding: 0 0.9rem; background: var(--chip); color: var(--ink); font: 500 var(--caption-size)/1 var(--label-font); cursor: pointer; }
+.tt-question:hover { background: var(--chip-hover); }
+.tt-question:active { transform: scale(0.97); }
+.tt-question[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.tt-question:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tt-own { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); }
+.tt-own input { width: 3.5rem; min-height: 2.75rem; border: 0; border-radius: 0.35rem; padding: 0; appearance: textfield; background: var(--chip); color: var(--ink); font: 500 var(--caption-size)/1 var(--label-font); text-align: center; font-variant-numeric: tabular-nums; }
+.tt-own input::-webkit-inner-spin-button, .tt-own input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.tt-own input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tt-answer { min-height: 1.6em; font-size: 1.0625rem !important; font-variant-numeric: tabular-nums; }
+
+/* Small figures: one drawing and one control. */
+.tt-small { display: grid; gap: 1.25rem; max-width: 38rem; margin-inline: auto; }
+.tt-small--table { max-width: 30rem; gap: 0.75rem; }
+.tt-small .tt-rule { font-size: 1.125rem; text-wrap: balance; text-align: center; font-variant-numeric: tabular-nums; }
+.tt-small .tt-score { margin-top: 0.75rem !important; font-size: 1rem; text-align: center; font-variant-numeric: tabular-nums; }
+.tt-small .tt-detail { margin-top: 0 !important; }
+.tt-small .tt-actions--centre { justify-content: center; }
+/* Keeps the height it's given, so nothing jumps when the drawing is refitted to the screen. */
+.tt-svg { display: block; width: 100%; overflow: visible; }
+.tt-t { font-family: var(--label-font); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tt-t--guess { fill: var(--guess-text); }
+.tt-t--answer { fill: var(--ink); }
+.tt-t--miss { fill: var(--miss-text); }
+.tt-axis { stroke: color-mix(in srgb, var(--soft) 45%, transparent); stroke-width: 5; stroke-linecap: round; }
+.tt-gap { stroke: var(--wrong); stroke-width: 12; }
+.tt-answer-mark { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.tt-guess-dot { fill: var(--guess); stroke: var(--page); stroke-width: 2; }
+.tt-curve { fill: none; stroke: var(--soft); stroke-width: 5; }
+.tt-stem { stroke: var(--wrong); stroke-width: 6; stroke-linecap: round; }
+.tt-ground { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.tt-trail { fill: var(--guess); opacity: 0.45; }
+
+.tt-slider { display: grid; justify-items: center; gap: 0.35rem; font: 500 var(--caption-size)/1.4 var(--mono); }
+.tt-slider__names { position: relative; width: 100%; height: 1.4em; }
+.tt-slider__names > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+/* The site's own demo slider, a little shorter. */
+.tt-slider__bar { position: relative; display: block; width: 100%; height: 2rem; overflow: hidden; border-radius: 0.4rem; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.tt-slider__bar:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tt-slider__fill { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.tt-slider__mark { position: absolute; top: 0; bottom: 0; width: 3px; transform: translateX(-50%); background: var(--muted); }
+.tt-slider__thumb { position: absolute; top: 0.2rem; bottom: 0.2rem; width: 8px; transform: translateX(-50%); border-radius: 4px; background: var(--ink); }
+.tt-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; opacity: 0; cursor: ew-resize; }
+.tt-slider input::-webkit-slider-runnable-track { height: 100%; }
+/* Invisible, but this wide so the pointer and the drawn handle agree. */
+.tt-slider input::-webkit-slider-thumb { width: 28px; height: 100%; appearance: none; }
+.tt-slider input::-moz-range-thumb { width: 28px; height: 100%; border: 0; }
+
+/* Curves. */
+.tt-line { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.tt-line--guess { stroke: var(--guess); }
+.tt-line--answer { stroke: var(--ink); stroke-width: 4; }
+.tt-line--faint { stroke: var(--soft); stroke-width: 4; opacity: 0.6; }
+.tt-line--neuron { stroke: var(--guess); stroke-width: 4; }
+.tt-line--difference { stroke: var(--soft); }
+.tt-answer-dot { fill: var(--ink); }
+.tt-gap--thin { stroke-width: 6; }
+.tt-marker { stroke: var(--ink); stroke-width: 3; }
+.tt-axis--limit { stroke-width: 3; stroke-dasharray: 2 8; }
+.tt-inside { fill: color-mix(in srgb, var(--soft) 16%, transparent); }
+.tt-t--tick { fill: var(--muted); font-weight: 400; font-size: 0.8125rem; }
+.tt-cell[data-glow="true"] { background: color-mix(in srgb, var(--guess) calc(var(--strength) * var(--strongest)), var(--right)); }
+
+/* Machines, drawn as circles and wires. */
+.tt-machine { position: relative; font-family: var(--label-font); font-variant-numeric: tabular-nums; }
+.tt-machine > svg { position: absolute; inset: 0; }
+.tt-wire { stroke: color-mix(in srgb, var(--soft) 65%, transparent); stroke-width: 5; stroke-linecap: round; }
+.tt-quiet { opacity: 0.2; }
+.tt-node {
+  position: absolute; display: grid; place-items: center; box-sizing: border-box; width: 3.25rem; height: 3.25rem; padding: 0;
+  transform: translate(-50%, -50%); border: 4px solid var(--soft); border-radius: 50%;
+  background: var(--page); color: var(--ink); font: 600 1.0625rem/1 var(--label-font);
+}
+.tt-node--neuron { width: 4.25rem; height: 4.25rem; border: 5px solid var(--guess); color: var(--guess-text); }
+button.tt-node { cursor: pointer; }
+button.tt-node:active { transform: translate(-50%, -50%) scale(0.95); }
+button.tt-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tt-node--loose { border-style: dashed; border-color: var(--ink); }
+.tt-node--loose:hover { background: var(--surface); }
+.tt-node--pick { width: 3.75rem; height: 3.75rem; overflow: hidden; border-color: var(--soft); }
+.tt-node--pick:hover { border-color: var(--ink); }
+.tt-node--pick[aria-pressed="true"] { border-color: var(--ink); }
+.tt-node--pick[data-off="true"] { border-style: dashed; }
+.tt-node--pick[data-off="true"] .tt-pattern { opacity: 0.15; }
+.tt-pattern { width: 100%; height: 100%; }
+.tt-pattern rect { fill: color-mix(in srgb, var(--guess) calc(var(--strength) * 100%), var(--page)); }
+.tt-wire-label { position: absolute; transform: translate(-50%, -50%); border-radius: 0.25rem; padding: 0.15rem 0.35rem; background: var(--page); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.tt-verdict { position: absolute; display: grid; gap: 0.15rem; transform: translateY(-50%); font-size: 0.875rem; white-space: nowrap; }
+.tt-swap { display: grid; align-content: center; min-height: 6.5rem; }
+.tt-unseen { position: absolute; transform: translateY(-50%); color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.tt-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.tt-ask { display: grid; gap: 0.2rem; border: 0; border-radius: 0.5rem; padding: 0.85rem 1rem; background: var(--surface); color: var(--ink); font: 500 0.875rem/1.4 var(--label-font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.tt-ask b { font-size: 1.0625rem; font-weight: 600; }
+.tt-ask:hover { background: var(--chip-hover); }
+.tt-ask:active { transform: scale(0.98); }
+.tt-ask[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); }
+.tt-ask:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tt-message--short { min-height: 3em; font-size: 1.0625rem !important; }
+.tt-actions--slot { min-height: 2.75rem; }
+
+/* The table as a surface. */
+.tt-small:has(.tt-surface) { container-type: inline-size; }
+/* The same sum as in SurfaceFigure.tsx. */
+.tt-surface { height: min(449px, calc((100cqw - 24px) * 0.9577)); cursor: grab; touch-action: pan-y; user-select: none; }
+.tt-surface:active { cursor: grabbing; }
+.tt-tile { stroke: var(--page); stroke-width: 1; stroke-linejoin: round; }
+.tt-tile--real { fill: color-mix(in srgb, var(--soft) 55%, var(--page)); fill-opacity: 0.6; }
+.tt-tile--network { fill: var(--guess); fill-opacity: 0.8; }
+.tt-patch { fill: none; stroke: var(--wrong); stroke-width: 4; stroke-linejoin: round; }
+.tt-swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 0.2rem; }
+.tt-swatch--real { background: color-mix(in srgb, var(--soft) 55%, var(--page)); }
+.tt-swatch--network { background: var(--guess); }
+.tt-swatch--patch { box-sizing: border-box; border: 3px solid var(--wrong); }
+.tt-legend--tight { margin-top: 0; }
+
+.tt-start { position: absolute; color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+/* On a phone the table sits right under the neurons, so a tap shows its effect. */
+@media (max-width: 52rem) {
+  .tt--network { gap: 1.25rem; }
+  .tt--network .tt-panel { display: contents; }
+  .tt--network .tt-table { order: 1; }
+  .tt--network .tt-actions, .tt--network .tt-message { order: 2; }
+}

@@ -1,0 +1,190 @@
+---
+title: "Teaching a machine its multiplication table"
+publishDate: "Dec 24, 2026"
+tag: "Machine Learning"
+description: "A small network learns the multiplication table from 1 to 10, fills in answers it was never shown, and then says 20 × 20 is 175. Taking it apart to find out what it learned."
+---
+
+Here's a multiplication table with 15 answers missing. In a moment, a small neural network is going to study the other 85, over and over, and nothing else.<AutoNumberedSidenote>This one really does learn on your device, using <a href="https://github.com/ekzhang/jax-js">jax-js</a>. The four-neuron networks later on are ones I trained beforehand.</AutoNumberedSidenote>
+
+It's worth being clear about how little it's given. For each of those 85 squares it gets two numbers, like 7 and 8, and the number it's supposed to come back with, 56. Nobody tells it what the × means. It does get one thing for free: the numbers go in as sizes, so 8 is a little more than 7, and 9 is a little more than that. The rest it has to work out.
+
+The 15 missing answers are there to keep us honest. If it only got the 85 right, that wouldn't tell us much, because it could have stored them the way a phone book stores numbers. The only way to get the missing ones is to have picked up something about how the rest fit together.
+
+Once it starts, every square shows its current guess. Orange means wrong, and the stronger the orange, the further off it is. Press the button and watch the squares with dashed edges:
+
+<LearningTable />
+
+It starts with nonsense, because its first guesses are random. The big mistakes go first, then the small ones, and by the end nearly all of the missing answers are filled in too. I ran it from 16 different starting points. Every time it got all 85 of the shown squares right, and 14 or 15 of the 15 hidden ones.
+
+If a child did that, you'd say they had learned to multiply. So ask it 12 × 12. It says 133, which is close enough to forgive. Then ask it 20 × 20. It says 175, and the answer is 400. (If you hid different squares, yours will say something a bit different, and just as wrong.)
+
+Nobody who can multiply says 175. So it learned something from that table, something good enough to fill in the blanks, and it wasn't multiplication. To find out what it was, we're going to build one of these from nothing, one piece at a time.
+
+## One square, one number
+
+Let's take almost everything away. We'll keep one square, 7 × 8, and the smallest machine that could have a go at it. The circle on the left is what goes in. The circle on the right is what comes out. On the wire between them is a single number, `w`, and whatever travels along the wire gets multiplied by it.
+
+What comes out is the machine's <Term is="guess">guess</Term>. How far that is from 56 is its <Term is="miss">miss</Term>. The number on the wire is the only thing we're allowed to change, so drag it and close the gap:
+
+<NudgeFigure figure="one-number" label="Change the number on the wire until the guess for 7 times 8 is right" />
+
+You probably got to 8 in a second or two. Think about how you did it, though. You didn't try every number. You saw the <Term is="guess">guess</Term> was too low, so you moved `w` up, and you slowed down as the gap closed.
+
+There's a quicker way, if you like sums. At `w` = 2 the guess is 14, which is 42 too low. Each time `w` goes up by 1, the guess goes up by 7. And 42 ÷ 7 is 6, so add 6 to `w` and you're done in one move.
+
+That works because there's one number and one square. The network at the top has 1,185 numbers and 85 squares, and every number affects every square. There's no working out one perfect move for that. So we'll do it the way you did it by hand: find out which way is better, move a little, and look again. If we can get a machine to do that with one number, we can get it to do it with a thousand.
+
+## Which way is down
+
+You could see the gap. The machine can't see anything, so we have to turn "how wrong am I?" into a number it can work with. We'll take the <Term is="miss">miss</Term> and multiply it by itself, and call that the score. A low score is good and zero is perfect.
+
+Why not just use the miss? Two reasons. A miss can be below zero or above it, and we want 10 too low to be exactly as bad as 10 too high. Multiplying a number by itself always gives something positive, so that takes care of it. It also makes big misses hurt much more than small ones. Being 2 out costs 4, but being 20 out costs 400, so the machine sorts out its worst mistakes first.
+
+Now for the direction. Say `w` is 2, so the miss is 42 and the score is 42 × 42 = 1,764. Nudge `w` up a tiny bit, to 2.1. The guess becomes 14.7, the miss is 41.3, and the score drops to about 1,706. It went down, so up is the right way to go. That's all a machine needs to do to find its direction: nudge the number, and see if the score gets better or worse.
+
+Here's the score for every `w` it could pick, all at once. The ball is where the machine is now, and the button moves it one step. Press it a few times and watch how far it goes each time:
+
+<NudgeFigure figure="valley" label="The score for every value of w, drawn as a valley the machine steps down" />
+
+The scores make a valley, with the lowest point at 8. You and I can see the whole thing. The machine only knows how steep the ground is right under it, which is the short line through the ball. If the ground falls away to the right, it goes right.
+
+It also uses the steepness to decide how far to go, and that's why the steps shrink. You've already measured the steepness once. Nudging `w` from 2 to 2.1 took the score down by about 58. That was a nudge of 0.1, so a whole 1 would be about ten times that, 580 or so. That's the slope: how fast the score changes as `w` moves. Here are the first three steps, with the slope measured exactly:
+
+| w | guess | miss | slope | step |
+| --- | --- | --- | --- | --- |
+| 2.00 | 14.0 | 42.0 too low | −588 | +1.76 |
+| 3.76 | 26.4 | 29.6 too low | −415 | +1.25 |
+| 5.01 | 35.1 | 20.9 too low | −293 | +0.88 |
+
+Far from the answer the ground is steep, so it takes big steps. Close to the bottom it's nearly flat, so it creeps. The slowing down comes for free. The minus sign means the score falls as `w` goes up, so the machine moves `w` up. The step is the slope, made much smaller and turned around so it goes downhill.<AutoNumberedSidenote>There's a shortcut for the exact slope, so the machine never has to try a nudge: the miss, times 7, times 2. For the first row that's −42 × 7 × 2 = −588.</AutoNumberedSidenote>
+
+## How big is a little?
+
+How much smaller? I multiplied every slope by 0.003, which turns −588 into a step of 1.76. We picked that number, and the machine has no say in it. It's called the learning rate, and if you've ever wondered why training a network can be fiddly, this is a good part of the reason. Try the three sizes:
+
+<NudgeFigure figure="step-size" label="The same valley with small, bigger and too big steps" />
+
+With the bigger step it jumps clean over the bottom and lands on the other side, then jumps back, a little lower each time. It still gets there, just untidily. Make the step only slightly bigger again, from 0.018 to 0.021, and each jump lands higher than the last one, until it leaves the valley completely.<AutoNumberedSidenote>The networks in this post use a common refinement called <a href="https://arxiv.org/abs/1412.6980">Adam</a> (Kingma and Ba, 2014), which gives every number its own step size and adjusts it along the way. It's still small steps downhill.</AutoNumberedSidenote>
+
+If you go back to the top and watch closely, you can catch the big network doing a bit of this. Its count of right answers doesn't always go up. Sometimes a step fixes one square and spoils another.
+
+## One number can't please two squares
+
+So far the machine has only had one question to answer. Now we'll ask it two: 7 × 8, and 7 × 3.
+
+It's still the same machine, with one wire and one number on it. The 7 goes in along the wire. The second number, the 8 or the 3, isn't connected to anything, so the machine never sees it. Click between the two questions and watch its guess:
+
+<NudgeFigure figure="wiring" label="One machine asked two questions. It only sees the 7, until you plug in the second number" />
+
+The guess doesn't change. You ask it 7 × 8 and it says 56, then you ask it 7 × 3 and it says 56 again. To the machine you asked the same thing twice, because both times all it got was a 7.
+
+Now try to fix it with the slider. The two marks show where each question would come out right. For 7 × 8, `w` has to be 8. For 7 × 3, it has to be 3. There's only one `w`, and it can't be in both places.
+
+Learning doesn't get around that. The first question pulls `w` up and the second pulls it down. At 5.5, halfway between the marks, the two pulls are equal and it stops, 17.5 wrong on both. That's what being finished looks like to a machine. It stops when every move that helps one question hurts the other one more, and that can happen a long way from the right answer.
+
+What it needs is to see the second number, so plug it in. Now it has two wires, with a number of its own on each, and it learns both by the same small steps as before. Then ask it the two questions again.
+
+This time the guess changes when the question does. But look at which numbers it picked. The 7 gets multiplied by 0, so it's ignoring the 7 completely. The other number gets multiplied by 7. For 7 × 8 that's 7 × 0 + 8 × 7, which is 56.
+
+It got both right by learning "multiply the second number by 7". That's a perfectly good answer to the two questions we asked, and it's useless for 6 × 8. A machine learns whatever gets the score down on the questions you show it, and nothing more.
+
+## Adding isn't enough
+
+Then let's show it the whole table. Both numbers go in, each on its own wire, and we'll add one more number at the end that can shift everything up or down.
+
+Be careful about what this can do. It can multiply `a` by a number of its own, and `b` by a number of its own. It has no way to multiply `a` by `b`. Before you press the button, decide how many of the 100 squares you think it will get right:
+
+<LinearTable />
+
+Four. The middle of the table is about right and the corners are a mess. You could train it for a year and it wouldn't get better, because it's already at the bottom of its valley.
+
+To see what's stopping it, take one row at a time. Drag through the rows and watch the two lines:
+
+<NudgeFigure figure="row-lines" label="One row of the table at a time: the real answers and the machine's guesses" />
+
+The real answers tilt. Row 2 goes up in 2s and row 9 goes up in 9s. The machine's line slides up and down as you change rows, but it never tilts. It has one number for how much `b` matters, and it has to use that same number in every row. It settled on 5.5, which is the average of 1 to 10, and that suits rows 5 and 6 and nobody else.
+
+That's what multiplication is, seen from here: how much `b` matters depends on `a`. No amount of adding will give you that.
+
+You might think we just need more of these machines, added together. It's a good thought, and it doesn't work. Add `2x + 1` to `3x + 4` and you get `5x + 5`, which is another straight line. You can add a thousand straight lines and the result is one straight line. We need something that isn't straight.
+
+## Give it a bend
+
+The fix is smaller than you'd expect. Take the machine we have, and put a bend in it. Whatever comes out gets squashed so that it can never go above 1 or below −1.
+
+That's a neuron. If you want to look it up, this particular squash is called tanh.<AutoNumberedSidenote>There are other bends. One of the most common, ReLU, is just a straight line with a corner in it. Zhang, Naitzat and Lim work out the geometry of networks built from it in <a href="https://arxiv.org/abs/1805.07091">Tropical Geometry of Deep Neural Networks</a> (2018).</AutoNumberedSidenote> The grey line is the old straight machine and the blue one is after the bend. The two sliders are the same kind of numbers we've been learning all along:
+
+<NudgeFigure figure="one-neuron" label="A straight line and the same line with a bend in it" />
+
+In the middle it's nearly straight, and at both ends it goes flat. `w` sets how sharply it turns, and `c` slides the turn left or right. One of these can only go one way, up or down, before it runs flat. But when you add bends together, you get shapes that none of them could make alone.<AutoNumberedSidenote>Chris Olah draws what bends like these do to a whole space, stretching and squishing it, in <a href="https://colah.github.io/posts/2014-03-NN-Manifolds-Topology/">Neural Networks, Manifolds, and Topology</a> (2014). If you only follow one link here, make it this one.</AutoNumberedSidenote>
+
+Here's a test for it. Run down the diagonal of the table, 1 × 1, 2 × 2, 3 × 3, and you get 1, 4, 9, 16, all the way to 100. The jumps keep growing, so a straight line has no chance. Add neurons and see how many it takes:
+
+<NudgeFigure figure="bends" label="Following the square numbers with a straight line, then with one, two and three neurons" />
+
+One. A single neuron, using just the part where it starts to turn, is off by 0.3 on average, where the straight line was off by 6.4. With two you can hardly see the difference. So bends are very good at one thing: they can make squares. Hold on to that.
+
+## Four neurons learn the whole table
+
+Now we can put it all together. This network has both numbers wired into four neurons, and the four are added up to make a guess. There's a number on each of the 12 wires, one shift for each neuron, and one amount the total starts from. That's 17 numbers. It has seen all 100 squares and trained exactly the way we've been doing it, by stepping downhill.
+
+There are 100 answers in the table and only 17 numbers in the network, so it can't be storing them. It must be doing something. Each circle shows what its neuron does across the whole table. Click on one, or click a square in the table to choose the two numbers going in:
+
+<NudgeFigure figure="network" label="A four-neuron network that knows the whole multiplication table. Click a neuron to see what it does" />
+
+Look at the stripes. Two of the neurons have stripes running one way, and two have them running the other way. The first two are watching `a + b`. To them, 3 × 9 and 6 × 6 are nearly the same square, since both add up to 12. The other two are watching `a − b`, the gap between the numbers.
+
+None of the four is multiplying. Switch any of them off and the table falls apart.
+
+So how do a sum and a difference make 7 × 8? Add them: 7 + 8 is 15, and 15 × 15 is 225. Take them away: 7 − 8 is −1, and −1 × −1 is 1. Now 225 − 1 is 224, and a quarter of 224 is 56.
+
+That isn't luck. It works for any two numbers:
+
+$$
+a \times b = \frac{(a + b)^2}{4} - \frac{(a - b)^2}{4}
+$$
+
+It's an old trick. Before calculators, people multiplied big numbers with printed tables of quarter squares: look up two numbers, take one from the other, and you're done.<AutoNumberedSidenote>One table from 1856 went up to 100,000. Analog computers later used the same trick with voltages, and they faked the squares with bent lines too: <a href="https://en.wikipedia.org/wiki/Multiplication_algorithm#Quarter_square_multiplication">Quarter square multiplication</a>.</AutoNumberedSidenote> And it's made of exactly the things our network has. Adding and subtracting is what wires do, and squares are what bends are good at.
+
+It also explains why the neurons come in twos. (a − b)² is a U shape. It has to rise whether the first number is ahead or the second one is, and a single bend only goes one way. So one neuron takes each side. The sum only needs half a U, because `a + b` is never below zero. One neuron nearly manages that alone, and the second one tidies up after it.<AutoNumberedSidenote>With three neurons, one on the sum and two on the difference, I got 98 of the 100 squares right.</AutoNumberedSidenote>
+
+Click the two pair buttons and you'll see it in the last circle. For 7 × 8, the `a + b` pair gives 56.2 and the `a − b` pair takes away 0.2. Then click the square for 10 × 1. One pair gives 30.6 and the other takes away 20.5, which leaves 10.1.<AutoNumberedSidenote>The whole network starts from 25.5. To read each pair by itself I split that in two, so the sum starts from 80.6 and the difference from −55.1. With that split, neither pair is more than 0.7 away from the trick on any square.</AutoNumberedSidenote>
+
+It was never shown that trick. I trained this same four-neuron network from 20 random starts, and 16 of them ended up here, with two neurons on the sum and two on the difference. The other four found some less tidy arrangement, and got 98 squares right. Going downhill, a little at a time, from random numbers, is enough to find it.<AutoNumberedSidenote>Neel Nanda and others did this with addition on a clock face. They took their network apart and found it was going around a circle: <a href="https://arxiv.org/abs/2301.05217">Progress measures for grokking via mechanistic interpretability</a> (2023).</AutoNumberedSidenote>
+
+## So why does it say 175?
+
+At this point it looks like the network really can multiply. It found a method that works for any two numbers. So ask it for something outside the table. The shaded part is all it ever saw. Drag out past the edge:
+
+<NudgeFigure figure="outside" label="The four-neuron network followed from 1 times 1 to 40 times 40, with its four neurons below" />
+
+Inside the table the two lines are on top of each other. Just past it they start to part, and then the <Term is="guess">guesses</Term> stop moving. This small network says 166 for 20 × 20, where the big one said 175. Keep going along this diagonal and the answer hardly changes again.
+
+The lower half shows why. Those are the four neurons. The two blue ones are watching `a + b`, and inside the table at least one of them is always on the move. But a neuron can't go above 1 or below −1. That was the whole point of the bend. Once `a + b` gets big enough, both of them hit their limits and go flat, and going further changes nothing. The network adds up the same four numbers and gives you the same answer.<AutoNumberedSidenote>The grey pair is almost flat all the way along because it watches a − b, and on this diagonal that's always 0. Off the diagonal it still moves, so the guesses change, but they aren't any better. This network says 60 for 20 × 1.</AutoNumberedSidenote>
+
+So the method was right, but the squares were fake. The network never had squares. It had a piece of a bend that happens to look like a square between 2 and 20, which is as far as `a + b` goes in our table. Nothing in its training ever asked what happens at 40, so nothing ever corrected it.
+
+The bigger network at the top does the same. It has 64 neurons in two layers, and it isn't nearly this tidy inside. But along that same diagonal, none of its first 32 neurons has hit its limit at 10 × 10, 16 of them have by 20 × 20, and 22 have by 40 × 40. It says 175 for 20 × 20 and 168 for 40 × 40, so doubling both numbers made its answer smaller.
+
+That's the answer to where we started. It didn't store the table, and it didn't learn to multiply. It learned the shape of the table, over the stretch it was shown. Filling in a missing square is easy when you know the shape, because its neighbours hold it in place. 7 × 8 has to fit between 7 × 7 and 7 × 9. Nothing holds 20 × 20 in place.
+
+## The shape of multiplication
+
+There's one more way to look at the table. Take every square and raise it to the height of its answer, so 1 × 1 barely leaves the floor and 10 × 10 stands 100 high. You get a curved sheet. The grey one is the real answers and the blue one is our four-neuron network. At first you'll only see blue, because the grey one is right underneath. Turn it around, then slide out past the table:
+
+<NudgeFigure figure="surface" label="The multiplication table as a curved sheet, with the network's version laid over it" />
+
+At 10 × 10 the two sheets sit together. Follow the two lines drawn across the sheet, though. One runs from the smallest answer to the biggest, and it curves up. The other runs across it, and it curves down. A sheet that does both is called a saddle. Those two lines are `a + b` and `a − b`, the same two directions the neurons picked for themselves.
+
+Now slide out. Everything is scaled to fit, and the real sheet looks the same at every size. That's what having a rule is like: any piece of it tells you about the rest. The blue one falls away from the far corner, and floats above the grey at the sides, because the network never had the rule. It had a patch of the shape, the part inside the orange outline.
+
+So what if we gave it neurons that could make real squares? It's the same four neurons and the same 17 numbers, learning in small steps. The only change is that each neuron now multiplies its total by itself, where before it bent it. This one only studied 85 of the squares and has never seen a number bigger than 10. Press "neurons that square" and slide out again.
+
+It says 400 for 20 × 20. It says 1,600 for 40 × 40, and it goes on being right as far as you want to go. I trained it from 20 random starts, hiding a different 15 squares each time, and all 20 got there.<AutoNumberedSidenote>It can still get stuck. In 10 more runs with nothing hidden, one did. The trick only needs two squares, so I tried two neurons as well, and just 6 runs out of 20 got there. The spare neurons give it more ways downhill.</AutoNumberedSidenote>
+
+I should be fair about how. When you add squares together, there's only one simple family of sheets you can make, and `a × b` happens to be in it. 85 answers are more than enough to rule out every other sheet in the family. So the network did find the right one, but I'm the one who picked the family.
+
+Our sheet comes from an equation, height = a × b, and the saddle is the shape of that equation. There's a whole field about the shapes that equations make. It's called algebraic geometry, and this saddle is one of the first shapes in it. It's also closer to deep learning than it sounds. When we swapped the bends for squares, we made what's called a polynomial network. Collect everything a network like that could ever learn, and the collection has a shape of its own. People use algebraic geometry to study that shape, because it tells them what the network can learn and how hard it is to teach.<AutoNumberedSidenote>See Kubjas, Li and Wiesmann, <a href="https://arxiv.org/abs/2402.00949">Geometry of Polynomial Neural Networks</a> (2024). It's a hard read, so start with the introduction.</AutoNumberedSidenote> If this post made you curious about either one, that's where they meet.
+
+I think this is what the whole thing has been showing us. Multiplication has a geometry, and what the model learns is that geometry. Give it bends, and it learns the piece you showed it. Give it the right kind of curve, and a small piece is enough to get all of it. Whether that counts as understanding, I'll leave with you.

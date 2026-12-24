@@ -19,6 +19,10 @@ import RustRunner from "../../components/article/islands/RustRunnerIsland.astro"
 import ScrewMotionDemo from "../../components/article/islands/ScrewMotionDemoIsland.astro";
 import Sigmoid from "../../components/article/islands/SigmoidIsland.astro";
 import BackoffFigure from "../../components/article/islands/BackoffFigureIsland.astro";
+import LearningTable from "../../components/article/islands/LearningTableIsland.astro";
+import NudgeFigure from "../../components/article/islands/NudgeFigureIsland.astro";
+import Term from "../../components/article/Term.astro";
+import LinearTable from "../../components/article/islands/LinearTableIsland.astro";
 import ArticleLayout from "../../layouts/ArticleLayout.astro";
 import { estimateReadingTime, type ArticleDiscoveryLink } from "../../lib/content-presentation";
 import { getRelatedReading } from "../../lib/related-reading";
@@ -77,5 +81,9 @@ const { Content, headings } = await render(entry);
     ScrewMotionDemo,
     Quiz,
     BackoffFigure,
+    LearningTable,
+    LinearTable,
+    NudgeFigure,
+    Term,
   }} />
 </ArticleLayout>

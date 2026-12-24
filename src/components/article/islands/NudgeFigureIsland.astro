@@ -1,0 +1,15 @@
+---
+import { NudgeFigure, type NudgeFigureName } from "./times-table/NudgeFigure";
+
+interface Props {
+  figure: NudgeFigureName;
+  label: string;
+}
+
+const { figure, label } = Astro.props;
+---
+
+<section class="interactive-island" aria-label={label}>
+  <NudgeFigure figure={figure} client:visible />
+  <noscript>Enable JavaScript to move the slider.</noscript>
+</section>

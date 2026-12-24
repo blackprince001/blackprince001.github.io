@@ -1,0 +1,12 @@
+---
+import "./islands/times-table/times-table.css";
+
+/** A word in the text, coloured like the thing it names in the figures. */
+interface Props {
+  is: "guess" | "miss";
+}
+
+const { is } = Astro.props;
+---
+
+<b class={`tt-word--${is}`}><slot /></b>
