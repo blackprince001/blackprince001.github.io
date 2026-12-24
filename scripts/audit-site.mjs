@@ -106,7 +106,7 @@ for (const file of htmlFiles) {
   const linkTags = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
   const figureImageTags = imageTags.filter((tag) => /\bclass="[^"]*\barticle-figure__image\b/i.test(tag));
   const isArticle = /\bclass="article-shell"/i.test(html);
-  const hasMonoPreload = /<link\s+rel="preload"\s+href="\/fonts\/JetBrainsMono-Regular\.woff2"/i.test(html);
+  const hasMonoPreload = /<link\s+rel="preload"\s+href="\/fonts\/IBMPlexMono-Regular\.woff2"/i.test(html);
 
   if (!title) failures.push(`${route} has no document title`);
   else if (titles.has(title)) failures.push(`${route} duplicates the title used by ${titles.get(title)}`);

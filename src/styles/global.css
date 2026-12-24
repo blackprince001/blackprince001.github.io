@@ -1,17 +1,17 @@
 @font-face {
-  font-family: "JetBrains Mono";
+  font-family: "IBM Plex Mono";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
+  font-family: "IBM Plex Mono";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  src: url("/fonts/IBMPlexMono-Bold.woff2") format("woff2");
 }
 
 :root {
@@ -52,7 +52,7 @@
   --heading-weight-6: 450;
   --sans: "Mallos Serif", Georgia, serif;
   --heading-sans: "Mallos Serif", Georgia, serif;
-  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   /* Dates, tags, and short labels. */
   --label-font: "IBM Plex Sans Variable", system-ui, sans-serif;
   --label-size: 0.8125rem;
@@ -428,6 +428,8 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .article-meta span::before { margin-right: 0.65rem; color: var(--soft); content: "·"; }
 .article-header h1 { max-width: var(--container); margin: 0; font-size: var(--heading-1); font-weight: var(--heading-weight-1); letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; }
 
+/* Posts read a touch larger than the rest of the site. Small headings move with the text. */
+.article-body { --body-size: 1.0625rem; --heading-3: clamp(1.15rem, 1.6vw, 1.22rem); --heading-4: var(--body-size); }
 .article-body { position: relative; counter-reset: article-sidenote; color: color-mix(in srgb, var(--ink) 91%, transparent); font-size: var(--body-size); line-height: var(--body-line-height); }
 .article-body > :first-child { margin-top: 0; }
 .article-body p, .article-body ul, .article-body ol { margin: 1.25em 0; }
