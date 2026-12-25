@@ -20,6 +20,34 @@
     "links": []
   },
   {
+    "name": "Lanyard",
+    "section": "products",
+    "date": "December 2026",
+    "tags": [
+      "Swift",
+      "macOS"
+    ],
+    "description": [
+      "Puts the notch on a Mac to work. Coloured badges hang from it for your next meeting, coding agents, running commands, a timer, dev servers, music and battery. They stay tucked away until you point at the notch or something needs you.",
+      "Start a slow command with it and it tells you when that passes or fails. It also shows when Claude Code, Codex or OpenCode stops to ask you something, and takes you back to that terminal. Other programs can hang badges of their own. It is free and open source."
+    ],
+    "images": [
+      "/featured-projects/lanyard-badges.png",
+      "/featured-projects/lanyard-agents.png",
+      "/featured-projects/lanyard-alert.png"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://pkab.work/lanyard/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/blackprince001/lanyard"
+      }
+    ]
+  },
+  {
     "name": "EdgeNotes",
     "section": "products",
     "date": "November 2026",
