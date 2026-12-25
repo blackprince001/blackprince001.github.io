@@ -29,7 +29,7 @@
   --wide-size: 64rem;
   /* 1rem body text, 0.8125-0.875rem supporting text. */
   --body-size: 1rem;
-  --body-line-height: 1.6;
+  --body-line-height: 1.5;
   --list-title-size: 1.0625rem;
   --emphasis-weight: 600;
   --control-size: 1rem;
@@ -124,6 +124,7 @@ body {
   line-height: 1.5;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
@@ -413,6 +414,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .book-entry h3 { margin: 0.35rem 0; font-size: var(--list-title-size); font-weight: var(--heading-weight-3); line-height: 1.4; }
 
 .article-shell {
+  --container: 40rem;
   width: min(var(--container), 100%);
   margin: 0 auto;
   padding: clamp(4rem, 9vw, 7rem) 0 4.5rem;
@@ -429,8 +431,10 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .article-header h1 { max-width: var(--container); margin: 0; font-size: var(--heading-1); font-weight: var(--heading-weight-1); letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; }
 
 /* Posts read a touch larger than the rest of the site. Small headings move with the text. */
-.article-body { --body-size: 1.0625rem; --heading-3: clamp(1.15rem, 1.6vw, 1.22rem); --heading-4: var(--body-size); }
-.article-body { position: relative; counter-reset: article-sidenote; color: color-mix(in srgb, var(--ink) 91%, transparent); font-size: var(--body-size); line-height: var(--body-line-height); }
+.article-body { --body-size: 1.0625rem; --body-line-height: 1.45; --heading-3: clamp(1.15rem, 1.6vw, 1.22rem); --heading-4: var(--body-size); }
+.article-body { position: relative; counter-reset: article-sidenote; color: var(--ink); font-size: var(--body-size); line-height: var(--body-line-height); }
+/* Mallos is set wide, so running text is pulled in slightly. */
+.article-body :is(p, li) { letter-spacing: -0.01em; }
 .article-body > :first-child { margin-top: 0; }
 .article-body p, .article-body ul, .article-body ol { margin: 1.25em 0; }
 .article-body h2 { margin: 4rem 0 1.25rem; font-size: var(--heading-2); font-weight: var(--heading-weight-2); letter-spacing: -0.025em; line-height: 1.22; scroll-margin-top: 2rem; }
@@ -440,7 +444,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .article-body a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .article-body blockquote { margin: 2.5rem 0; padding-left: 1.25rem; color: var(--muted); font-style: italic; }
 .article-body code { border-radius: 0.2rem; padding: 0.12em 0.28em; background: var(--surface); font-family: var(--mono); font-size: 0.86em; }
-.article-body pre { overflow-x: auto; margin: 2rem 0; border-radius: 0.5rem; padding: 1.25rem; background: var(--code-bg); color: var(--code-fg); font-size: var(--caption-size); line-height: var(--body-line-height); }
+.article-body pre { overflow-x: auto; margin: 2rem 0; border-radius: 0.5rem; padding: 1.25rem; background: var(--code-bg); color: var(--code-fg); font-size: var(--caption-size); line-height: 1.6; }
 .article-body :not(pre) > code { overflow-wrap: anywhere; }
 /* A long equation in a sentence scrolls on its own. */
 @media (max-width: 44rem) { .article-body p:has(.katex) { overflow-x: auto; overflow-y: hidden; padding-block: 0.2rem; } }
