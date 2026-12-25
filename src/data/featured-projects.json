@@ -25,14 +25,29 @@
     "date": "November 2026",
     "tags": [
       "Swift",
-      "macOS"
+      "macOS",
+      "MCP"
     ],
     "description": [
       "Sticky notes that sit on the edge of your Mac screen as a small deck of coloured cards. Click a card and the note slides out. Click anywhere else and it slides back.",
-      "Notes can be plain text or checklists. Each one is a Markdown file in iCloud Drive, so they sync between Macs and you can edit them from your phone. The idea came from Hold My Notes."
+      "A shortcut opens a small box in any app, so you can write something down without leaving what you were doing. Search finds notes by meaning as well as by words: \"holiday packing\" turns up the one about a trip to Kumasi. It can also title and tag notes for you, and AI tools can read and add to them.",
+      "Each note is a Markdown file in iCloud Drive, so they sync between Macs and you can edit them from your phone. It is free. The idea came from Hold My Notes."
     ],
-    "cover": "/project-media/cover-edgenotes.webp",
-    "links": []
+    "images": [
+      "/featured-projects/edgenotes-sides.png",
+      "/featured-projects/edgenotes-search.png",
+      "/featured-projects/edgenotes-capture.png"
+    ],
+    "links": [
+      {
+        "label": "Website",
+        "url": "https://pkab.work/edgenotes/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/blackprince001/edgenotes"
+      }
+    ]
   },
   {
     "name": "Gradfile",
