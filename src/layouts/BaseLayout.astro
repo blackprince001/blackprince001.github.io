@@ -128,6 +128,10 @@ const nav = [
         <span id="page-end" hidden></span>
       </div>
     </div>
+    {/* On its own, so the menu works even where a browser blocks storage and this fails. */}
+    <script>
+      import "../lib/analytics";
+    </script>
     <script>
       const navigation = document.querySelector<HTMLElement>(".site-nav");
       const menuToggle = document.querySelector<HTMLButtonElement>(".site-nav__menu-toggle");
