@@ -26,7 +26,7 @@ const visibleEntries = activeTag ? entries.filter((entry) => entry.data.tags.inc
   </nav>
   <div class="entry-list">
     {visibleEntries.map((entry) => (
-      <a class="short-entry" href={`/shorts/${entry.id}`}>
+      <a class="short-entry" href={`/shorts/${entry.id}`} data-orrery={entry.data.title}>
         <span class="entry-date">{date.format(entry.data.publishedAt)}</span>
         <span>
           <strong>{entry.data.title}</strong>

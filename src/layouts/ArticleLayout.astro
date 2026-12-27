@@ -77,7 +77,7 @@ const structuredData = {
   structuredData={structuredData}
 >
   <link rel="stylesheet" href="/styles/video-player.css" />
-  <article class="article-shell">
+  <article class="article-shell" data-post={title}>
     <header class="article-header">
       <a class="article-back" href={backHref}>
         <ReturnArrowIcon />
@@ -97,8 +97,8 @@ const structuredData = {
     <div class="article-fade"><ProgressiveBlur position="bottom" /></div>
     {series && (
       <nav class="series-turn" aria-label={`${series.title} series`}>
-        {series.previous && <a href={series.previous.href}><small>Previous in {series.title}</small><span>{series.previous.title}</span></a>}
-        {series.next && <a class="series-turn__next" href={series.next.href}><small>Next in {series.title}</small><span>{series.next.title}</span></a>}
+        {series.previous && <a href={series.previous.href} data-orrery={`Previous: ${series.previous.title}`}><small>Previous in {series.title}</small><span>{series.previous.title}</span></a>}
+        {series.next && <a class="series-turn__next" href={series.next.href} data-orrery={`Next: ${series.next.title}`}><small>Next in {series.title}</small><span>{series.next.title}</span></a>}
       </nav>
     )}
     {discoveryLinks.length > 0 && (
@@ -106,7 +106,7 @@ const structuredData = {
         <h2 id="article-discovery-title">Keep reading</h2>
         <div class="entry-list">
           {discoveryLinks.map((link) => (
-            <a class="entry-row" href={link.href}>
+            <a class="entry-row" href={link.href} data-orrery={link.title}>
               <span class="entry-date">{formatDate(link.date)}</span>
               <span class="entry-main">
                 <span class="entry-title">{link.title}</span>

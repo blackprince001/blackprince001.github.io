@@ -27,7 +27,7 @@ const room = `@media (min-width: 60.001rem) and (max-width: 83.999rem) { body { 
 {sides.length > 0 && !parentsOnly && <style is:inline set:html={room}></style>}
 
 {sides.length > 0 && (
-  <nav class="book-nav" aria-label="Pages" data-parents-only={parentsOnly ? "" : undefined}>
+  <nav class="book-nav" aria-label="Pages" data-orrery-area="Menu" data-parents-only={parentsOnly ? "" : undefined}>
     {sides.map(({ side, strips }) => (
       <div class="book-nav__side" data-side={side}>
         {strips.map(({ label, href, depth }) => (
