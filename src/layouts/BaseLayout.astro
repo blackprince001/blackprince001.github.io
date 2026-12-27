@@ -104,7 +104,7 @@ const nav = [
     <BookNav pages={[{ label: "Home", href: "/" }, ...nav]} pathname={normalizedPath} parentsOnly={isBlogArticle || isShortArticle} />
     <div class:list={["site-frame", { "site-frame--with-nav": isHome }]}>
       {isHome && (
-        <nav class="site-nav" aria-label="Primary navigation" data-menu-open="false">
+        <nav class="site-nav" aria-label="Primary navigation" data-orrery-area="Menu" data-menu-open="false">
           <div class="site-nav__blur"><ProgressiveBlur position="top" /></div>
           <a class="site-nav__home" href="/" aria-current="page">Home</a>
           <div class="site-nav__menu" id="primary-navigation-menu">

@@ -1,5 +1,5 @@
-// The Orrery browser SDK, built from packages/sdk at 331d365. Don't edit it here.
-// packages/sdk/src/page.ts
+// The Orrery browser SDK, built from packages/sdk. Don't edit it here.
+// agent-analytics-docs/packages/sdk/src/page.ts
 var ARRIVAL_KEY = "orrery.arrival";
 var VISIT_GAP_MS = 18e5;
 var MAX_PATH = 512;
@@ -51,9 +51,10 @@ function arrival(session, now, lastEventAt) {
 	}));
 	return present(found);
 }
-function pagePath(rewrite) {
+/** A path as it may be sent, or nothing. */
+function sentPath(pathname, rewrite) {
 	return attempt(() => {
-		const raw = rewrite ? rewrite(location.pathname) : location.pathname;
+		const raw = rewrite ? rewrite(pathname) : pathname;
 		if (!raw) return;
 		const path = raw.split(/[?#]/, 1)[0].replace(/[^\x21-\x7e]+/g, (part) => encodeURI(part));
 		return path.startsWith("/") && path.length <= MAX_PATH && !/@|%40/.test(path) ? path : void 0;
@@ -101,11 +102,103 @@ function pageReader(session, now, lastEventAt, rewrite) {
 		timeZone: fitting(attempt(() => Intl.DateTimeFormat().resolvedOptions().timeZone), TIME_ZONE)
 	};
 	return () => present({
-		path: pagePath(rewrite),
+		path: sentPath(location.pathname, rewrite),
 		...fixed
 	});
 }
-// packages/sdk/src/index.ts
+// agent-analytics-docs/packages/sdk/src/clicks.ts
+var MAX_NAME = 120;
+var PRESSED = "a[href], area[href], button, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=option], [role=switch], [role=checkbox], [role=radio], input[type=button], input[type=submit], input[type=reset], input[type=image], [data-orrery]";
+var FIELDS = "input, select, textarea";
+var AREAS = "nav, dialog, section, aside, form, fieldset, [role=dialog], [role=group], [role=navigation], [role=search], [role=region]";
+var SILENT = /* @__PURE__ */ new Set([
+	"SCRIPT",
+	"STYLE",
+	"INPUT",
+	"SELECT",
+	"TEXTAREA"
+]);
+var PRIVATE = /@|\d(?:[\s().-]*\d){6,}/;
+function textOf(node) {
+	if (node.nodeType === 3) return node.nodeValue ?? "";
+	if (node.nodeType !== 1) return "";
+	const element = node;
+	if (SILENT.has(element.tagName)) return "";
+	if (element.getAttribute("aria-hidden") === "true") return "";
+	if (element.tagName === "IMG") return element.getAttribute("alt") ?? "";
+	return [...element.childNodes].map(textOf).join(" ");
+}
+/** One line, without a count at its end that would rename it every week. */
+function tidy(text) {
+	const line = (text ?? "").replace(/\s+/g, " ").trim().replace(/ \(\d+\)$/, "");
+	const letters = [...line];
+	return letters.length > MAX_NAME ? `${letters.slice(0, 119).join("").trimEnd()}…` : line;
+}
+function labelOf(element) {
+	return tidy((element.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((id) => id && element.ownerDocument.getElementById(id)).map((found) => found ? textOf(found) : "").join(" ")) || tidy(element.getAttribute("aria-label"));
+}
+function nameOf(element, field) {
+	const given = tidy(element.getAttribute("data-orrery"));
+	if (given) return given;
+	const label = field ? element.labels?.[0] : void 0;
+	const found = labelOf(element) || label && tidy(textOf(label)) || !field && tidy(textOf(element)) || tidy(element.getAttribute("title")) || tidy(element.getAttribute("placeholder")) || /^(submit|button|reset)$/.test(element.getAttribute("type") ?? "") && tidy(element.getAttribute("value"));
+	if (found && !PRIVATE.test(found)) return found;
+	return field ? "Field" : element.matches("a, area") ? "Link" : "Button";
+}
+function areaOf(element) {
+	const given = element.closest("[data-orrery-area]");
+	if (given) return tidy(given.getAttribute("data-orrery-area")) || void 0;
+	let area = element.parentElement?.closest(AREAS);
+	while (area) {
+		const label = labelOf(area);
+		if (label) return PRIVATE.test(label) ? void 0 : label;
+		area = area.parentElement?.closest(AREAS);
+	}
+}
+function leadsTo(element, rewrite) {
+	const { href } = element;
+	if (typeof href !== "string" || !URL.canParse(href)) return void 0;
+	const url = new URL(href);
+	if (url.protocol === "mailto:") return "email";
+	if (url.protocol === "tel:") return "phone";
+	if (!/^https?:$/.test(url.protocol)) return void 0;
+	return url.host === location.host ? sentPath(url.pathname, rewrite) : url.host;
+}
+/** What a click or a changed field should be recorded as, if anything. */
+function describe(target, type, rewrite) {
+	if (!(target instanceof Element)) return void 0;
+	const field = type === "change";
+	const element = target.closest(field ? FIELDS : PRESSED);
+	if (!element || element.closest("[data-orrery-ignore]")) return void 0;
+	const click = { name: nameOf(element, field) };
+	const area = areaOf(element);
+	if (area) click.area = area;
+	const to = leadsTo(element, rewrite);
+	if (to) click.to = to;
+	return click;
+}
+/** Reports every click until the returned function is called. */
+function watchClicks(report, rewrite) {
+	const listen = (event) => {
+		if (!event.isTrusted) return;
+		if (event.type === "auxclick" && event.button !== 1) return;
+		try {
+			const type = event.type === "change" ? "change" : "click";
+			const click = describe(event.composedPath()[0], type, rewrite);
+			if (click) report(click);
+		} catch {}
+	};
+	const types = [
+		"click",
+		"auxclick",
+		"change"
+	];
+	for (const type of types) document.addEventListener(type, listen, true);
+	return () => {
+		for (const type of types) document.removeEventListener(type, listen, true);
+	};
+}
+// agent-analytics-docs/packages/sdk/src/index.ts
 var DEFAULT_FLUSH_MS = 5e3;
 var DEFAULT_MAX_BYTES = 1048576;
 var BACKOFF_STEPS_MS = [
@@ -198,7 +291,9 @@ function createOrrery(config) {
 		retries: 0
 	};
 	let lastError;
+	let stopClicks = () => {};
 	const destroy = () => {
+		stopClicks();
 		if (timer) clearTimeout(timer);
 		if (retryTimer) clearTimeout(retryTimer);
 		timer = null;
@@ -490,6 +585,7 @@ function createOrrery(config) {
 	if (typeof window !== "undefined") {
 		window.addEventListener("pagehide", leave);
 		document.addEventListener("visibilitychange", leaveIfHidden);
+		if (config.clicks) stopClicks = watchClicks((click) => void capture("clicked", { properties: { ...click } }), config.pagePath);
 	}
 	return {
 		capture,

@@ -20,7 +20,7 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
     <section class="series-list" aria-label="Series">
       {series.map(({ id, title, description, posts }) => (
         <details class="series" id={`series-${id}`}>
-          <summary><span class="series__title">{title}</span><span class="series__about">{description}</span><span class="series__count">{posts.length} parts</span></summary>
+          <summary data-orrery={title}><span class="series__title">{title}</span><span class="series__about">{description}</span><span class="series__count">{posts.length} parts</span></summary>
           <ol>{posts.map((post) => <li><a href={post.href}>{post.title}</a></li>)}</ol>
         </details>
       ))}
@@ -43,6 +43,7 @@ const date = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", da
       {writing.map((entry) => (
         <a
           class="entry-row"
+          data-orrery={entry.data.title}
           href={`/blog/${entry.id}`}
           data-writing-entry
           data-title={entry.data.title.toLocaleLowerCase()}

@@ -68,7 +68,7 @@ const date = new Intl.DateTimeFormat("en", {
         <div class="entry-list">
           {
             writing.map((entry) => (
-              <a class="entry-row" href={`/blog/${entry.id}`}>
+              <a class="entry-row" href={`/blog/${entry.id}`} data-orrery={entry.data.title}>
                 <span class="entry-date">
                   {date.format(entry.data.publishDate)}
                 </span>
@@ -100,6 +100,7 @@ const date = new Intl.DateTimeFormat("en", {
             recentPublications.map((publication) => (
               <a
                 class="manuscript-row"
+                data-orrery={publication.title}
                 href={publication.pdf ?? publication.link}
                 target="_blank"
                 rel="noopener noreferrer"

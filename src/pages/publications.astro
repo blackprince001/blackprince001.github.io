@@ -16,9 +16,9 @@ const entries = [...publications].sort((a, b) => b.year - a.year);
     </header>
     <div class="publication-list">
       {entries.map((entry) => (
-        <article class="publication-entry">
+        <article class="publication-entry" data-orrery-area={entry.title}>
           {entry.preview && (
-            <a class="publication-preview" href={entry.pdf ?? entry.link} target="_blank" rel="noreferrer" aria-label={`Read ${entry.title}`}>
+            <a class="publication-preview" href={entry.pdf ?? entry.link} target="_blank" rel="noreferrer" aria-label={`Read ${entry.title}`} data-orrery="First page">
               <img src={entry.preview} alt={`First page of ${entry.title}`} loading="lazy" decoding="async" width="600" height="800" />
             </a>
           )}

@@ -22,7 +22,7 @@ const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+
 const srcset = (preview: string) => `${preview}-640.webp 640w, ${preview}-1200.webp 1200w, ${preview}-2000.webp 2000w`;
 ---
 
-<article id={slug} class="project-feature" data-project-gallery data-project-name={project.name} data-project-items={JSON.stringify(gallery)}>
+<article id={slug} class="project-feature" data-orrery-area={project.name} data-project-gallery data-project-name={project.name} data-project-items={JSON.stringify(gallery)}>
   <header class="project-heading">
     <p class="project-date">{project.date} · {topic}</p>
     <h3>{project.name}</h3>
