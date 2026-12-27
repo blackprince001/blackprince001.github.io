@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TRAINING_STEPS, seededRandom } from "./settings";
 import type { Network, Sum } from "./network";
+import { Tally } from "./parts";
 import { ColourKey, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
 import "./times-table.css";
 
@@ -32,16 +33,6 @@ function hideSquares(seed: number) {
 
 const BIGGEST_ASK = 20;
 const clampAsk = (value: string) => Math.min(BIGGEST_ASK, Math.max(0, Math.round(Number(value) || 0)));
-
-function Tally({ label, count, of, unit = "" }: { label: string; count: number; of: number; unit?: string }) {
-  return (
-    <div className="tt-tally">
-      <span>{label}</span>
-      <span><b>{count.toLocaleString("en")}</b> of {of.toLocaleString("en")}{unit}</span>
-      <span className="tt-bar" aria-hidden="true"><span style={{ transform: `scaleX(${count / of})` }} /></span>
-    </div>
-  );
-}
 
 /** Can be emptied while typing. The last number stays asked until there's a new one. */
 function NumberBox({ name, value, onChange }: { name: string; value: number; onChange: (n: number) => void }) {

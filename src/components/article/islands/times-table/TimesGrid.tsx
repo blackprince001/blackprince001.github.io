@@ -79,7 +79,7 @@ export function TimesGrid({ label, square, selected, onSelect, followPointer = t
                 aria-selected={active}
                 aria-label={`${row} times ${col}: ${description}`}
                 data-glow={glow !== undefined}
-                style={{ "--strength": glow ?? strengthOf(miss) } as CSSProperties}
+                style={{ "--strength": (glow ?? strengthOf(miss)).toFixed(3) } as CSSProperties}
                 onPointerEnter={followPointer ? select : undefined}
                 onClick={select}
                 onFocus={select}

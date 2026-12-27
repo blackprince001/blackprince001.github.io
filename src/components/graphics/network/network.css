@@ -1,0 +1,47 @@
+/* Networks drawn as circles and wires. Blue is above zero and grey is below, everywhere.
+   A figure can set these colours for itself. */
+:root { --network-plus: #2a78d6; --network-minus: #96968e; --network-plus-text: #2166bd; }
+@media (prefers-color-scheme: dark) {
+  :root { --network-plus: #3987e5; --network-minus: #797970; --network-plus-text: #6aa7f0; }
+}
+
+.network { position: relative; font-family: var(--label-font); font-variant-numeric: tabular-nums; }
+.network > svg { position: absolute; inset: 0; }
+.network-wire { stroke: var(--network-plus); stroke-linecap: round; opacity: 0.75; transition: opacity 160ms ease-out; }
+.network-wire[data-minus="true"] { stroke: var(--network-minus); }
+.network-wire[data-faded="true"] { opacity: 0.12; }
+.network-signal { fill: var(--network-plus); stroke: var(--page); stroke-width: 2; }
+.network-signal[data-minus="true"] { fill: var(--network-minus); }
+
+.network-node {
+  position: absolute; display: grid; place-items: center; box-sizing: border-box; width: var(--size); height: var(--size); padding: 0; overflow: hidden;
+  transform: translate(-50%, -50%); border: 4px solid var(--soft); border-radius: 50%;
+  background: var(--page); color: var(--ink); font: 600 1.0625rem/1 var(--label-font);
+}
+.network-node[data-answer="true"] { border-color: var(--network-plus); color: var(--network-plus-text); }
+.network-node > * { transition: opacity 200ms ease-out; }
+.network-node[data-waiting="true"] { color: transparent; }
+.network-node[data-waiting="true"] > * { opacity: 0.12; }
+button.network-node { cursor: pointer; }
+button.network-node:active { transform: translate(-50%, -50%) scale(0.95); }
+button.network-node[aria-pressed="true"] { border-color: var(--ink); }
+button.network-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (hover: hover) { button.network-node:hover { border-color: var(--ink); } }
+.network-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.network-label { position: absolute; transform: translate(-50%, -50%); border-radius: 0.25rem; padding: 0.15rem 0.35rem; background: var(--page); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; pointer-events: none; }
+.network-note { position: absolute; transform: translateX(-50%); color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.network-heatmap { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+
+.neuron-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem 2rem; align-items: center; color: var(--ink); font-family: var(--label-font); font-size: var(--caption-size); font-variant-numeric: tabular-nums; }
+.neuron-card .neuron-card__title { grid-column: 1 / -1; margin: 0; font: 600 1rem/1.4 var(--label-font); }
+.neuron-card .neuron-card__sum { display: grid; gap: 0.35rem; margin: 0; }
+.neuron-card__sum > div { display: flex; justify-content: space-between; gap: 1rem; }
+.neuron-card__sum dt { color: var(--muted); }
+.neuron-card__sum dd { margin: 0; }
+.neuron-card__sum .neuron-card__total { margin-top: 0.35rem; font-weight: 600; }
+.neuron-card__total dt { color: inherit; }
+.neuron-card__bend { display: grid; justify-items: center; gap: 0.35rem; }
+.neuron-card__bend path { fill: none; stroke: var(--soft); stroke-width: 4; stroke-linecap: round; }
+.neuron-card__bend circle { fill: var(--network-plus); stroke: var(--page); stroke-width: 2; }
+.neuron-card p { margin: 0 !important; font-size: inherit; line-height: 1.5; }
+.neuron-card__next { grid-column: 1 / -1; }

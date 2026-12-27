@@ -1,19 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+
+export { useWidth } from "@/components/graphics/use-width";
 
 /** Half a slider's handle. Drawings use it as their side margin, so they line up with the handle. */
 export const EDGE = 14;
-
-export function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(608);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
 
 interface SliderProps {
   name: string;
@@ -43,5 +33,16 @@ export function Slider({ name, value, min, max, step, says, onChange, children, 
       </span>
       <span className="tt-slider__text" aria-hidden="true">{children}</span>
     </label>
+  );
+}
+
+/** One count, with a bar showing how far along it is. */
+export function Tally({ label, count, of, unit = "" }: { label: string; count: number; of: number; unit?: string }) {
+  return (
+    <div className="tt-tally">
+      <span>{label}</span>
+      <span><b>{count.toLocaleString("en")}</b> of {of.toLocaleString("en")}{unit}</span>
+      <span className="tt-bar" aria-hidden="true"><span style={{ transform: `scaleX(${count / of})` }} /></span>
+    </div>
   );
 }

@@ -5,7 +5,7 @@ tag: "Machine Learning"
 description: "A small network learns the multiplication table from 1 to 10, fills in answers it was never shown, and then says 20 × 20 is 175. Taking it apart to find out what it learned."
 ---
 
-Here's a multiplication table with 15 answers missing. In a moment, a small neural network is going to study the other 85, over and over, and nothing else.<AutoNumberedSidenote>This one really does learn on your device, using <a href="https://github.com/ekzhang/jax-js">jax-js</a>. The four-neuron networks later on are ones I trained beforehand.</AutoNumberedSidenote>
+Here's a multiplication table with 15 answers missing. In a moment, a small neural network is going to study the other 85, over and over, and nothing else.<AutoNumberedSidenote>This one really does learn on your device, using <a href="https://github.com/ekzhang/jax-js">jax-js</a>. The four-neuron networks later on are ones I trained beforehand, except the last one, which learns while you watch.</AutoNumberedSidenote>
 
 It's worth being clear about how little it's given. For each of those 85 squares it gets two numbers, like 7 and 8, and the number it's supposed to come back with, 56. Nobody tells it what the × means. It does get one thing for free: the numbers go in as sizes, so 8 is a little more than 7, and 9 is a little more than that. The rest it has to work out.
 
@@ -186,5 +186,19 @@ It says 400 for 20 × 20. It says 1,600 for 40 × 40, and it goes on being right
 I should be fair about how. When you add squares together, there's only one simple family of sheets you can make, and `a × b` happens to be in it. 85 answers are more than enough to rule out every other sheet in the family. So the network did find the right one, but I'm the one who picked the family.
 
 Our sheet comes from an equation, height = a × b, and the saddle is the shape of that equation. There's a whole field about the shapes that equations make. It's called algebraic geometry, and this saddle is one of the first shapes in it. It's also closer to deep learning than it sounds. When we swapped the bends for squares, we made what's called a polynomial network. Collect everything a network like that could ever learn, and the collection has a shape of its own. People use algebraic geometry to study that shape, because it tells them what the network can learn and how hard it is to teach.<AutoNumberedSidenote>See Kubjas, Li and Wiesmann, <a href="https://arxiv.org/abs/2402.00949">Geometry of Polynomial Neural Networks</a> (2024). It's a hard read, so start with the introduction.</AutoNumberedSidenote> If this post made you curious about either one, that's where they meet.
+
+## Watch the whole thing
+
+Every figure since the first one has stopped the machine to look at one part of it. Here's the four-neuron network again with nothing stopped. It starts from random numbers and studies all 100 squares while you watch.<AutoNumberedSidenote>The idea for this one came from Ben Dicken, who <a href="https://x.com/BenjDicken/status/2137207009439261058">opens up a network that reads handwritten digits</a> in the same way.</AutoNumberedSidenote>
+
+You've met all the parts by now. The wires are the numbers it's allowed to change. Blue ones are above zero, grey ones are below, and a thicker wire is a bigger number. The picture inside each circle is what that neuron does across the whole table. Press the button and keep your eye on the stripes:
+
+<LiveNetwork />
+
+The two `a + b` neurons line up first. At round 800 it has 71 squares right, and the other two still have crooked stripes. By round 3,000 those have straightened out as well, and all 100 squares are right. The remaining 9,000 rounds only tidy up.
+
+Stop it wherever you like and click a neuron. You'll get its sum, and it's the kind you did by hand at the start: a number times its wire, the other number times its wire, a shift, and then the bend. Pick a square and follow it, and you'll see those four small sums turn into one guess.
+
+Then give it a new random start. I ran it from 100 of them. 84 ended up with two neurons on the sum and two on the difference, and 94 got at least 98 squares right. Nobody told any of them about `a + b` or `a − b`.
 
 I think this is what the whole thing has been showing us. Multiplication has a geometry, and what the model learns is that geometry. Give it bends, and it learns the piece you showed it. Give it the right kind of curve, and a small piece is enough to get all of it. Whether that counts as understanding, I'll leave with you.

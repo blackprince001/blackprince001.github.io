@@ -191,3 +191,8 @@ button.tt-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 
   .tt--network .tt-table { order: 1; }
   .tt--network .tt-actions, .tt--network .tt-message { order: 2; }
 }
+
+/* The live network. Room for a neuron's sum is kept free, so opening one doesn't move the page. */
+.tt-inside { display: grid; align-content: start; min-height: 13rem; }
+.tt-tallies--below { margin-top: 1.5rem; }
+@media (max-width: 52rem) { .tt-inside { min-height: 0; } }
