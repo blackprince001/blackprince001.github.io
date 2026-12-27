@@ -7,7 +7,8 @@ import { FrameAxes, BODY_FRAME_COLORS, WORLD_FRAME_COLORS } from "./FrameAxes";
 import { DemoSlider } from "@/components/ui/demo-slider";
 import { InfoPanel, InfoCard } from "./demo-panel";
 import { Latex, matrixTex, vectorTex } from "@/components/ui/latex";
-import { Maximize2, Minimize2, Play, Pause } from "lucide-react";
+import { PlayButton } from "@/components/ui/controls";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useDemoFullscreen } from "./use-demo-fullscreen";
 import { createPortal } from "react-dom";
 
@@ -213,17 +214,7 @@ export default function ScrewMotionDemo() {
           Screw Motion Visualization
         </h3>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setAnimate(!animate)}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-1.5 ${
-              animate
-                ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
-                : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
-            }`}
-          >
-            {animate ? <Pause size={16} /> : <Play size={16} />}
-            {animate ? "Stop" : "Animate"}
-          </button>
+          <PlayButton shows={animate ? "pause" : "play"} label={animate ? "Stop the motion" : "Play the motion"} onClick={() => setAnimate(!animate)} />
           <button
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? "Exit fullscreen screw motion demo" : "Open screw motion demo fullscreen"}

@@ -156,7 +156,7 @@ function stackChart(el, cfg) {
   return state;
 }
 
-const chips = (items, attr, active) => items.map(([v, label]) => `<button class="bk-chip" type="button" data-${attr}="${v}" aria-pressed="${v === active}">${label}</button>`).join("");
+const chips = (items, attr, active) => items.map(([v, label]) => `<button type="button" data-${attr}="${v}" aria-pressed="${v === active}">${label}</button>`).join("");
 const pressOnly = (root, sel, b) => $$(sel, root).forEach((c) => c.setAttribute("aria-pressed", c === b));
 const rowHtml = (color, html) => `<div class="bk-row">${swatch(color)}<span>${html}</span></div>`;
 
@@ -165,8 +165,8 @@ export function mountClassic(root) {
   root.innerHTML = `
     <div class="bk-head">
       <div class="bk-title">Five schedules over the same stretch of time</div>
-      <div class="bk-chips" data-role="range"></div>
-      <button class="bk-chip" type="button" data-role="jitter" aria-pressed="false">±20% jitter</button>
+      <div class="control-tray" data-role="range" role="group" aria-label="How much time to show"></div>
+      <label class="bk-inline"><input class="control-switch" type="checkbox" role="switch" data-role="jitter"> ±20% jitter</label>
     </div>
     <div class="bk-chips" data-role="series"></div>
     <div class="bk-chart" data-role="chart"></div>
@@ -197,11 +197,11 @@ export function mountClassic(root) {
   };
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.v) { H = +b.dataset.v; pressOnly(root, "[data-role=range] .bk-chip", b); }
+    if (b.dataset.v) { H = +b.dataset.v; pressOnly(root, "[data-role=range] button", b); }
     else if (b.dataset.k) { on[b.dataset.k] = !on[b.dataset.k]; if (!Object.values(on).some(Boolean)) on[b.dataset.k] = true; b.setAttribute("aria-pressed", on[b.dataset.k]); }
-    else if (b.dataset.role === "jitter") { jitter = !jitter; b.setAttribute("aria-pressed", jitter); compute(); }
     draw();
   });
+  $("[data-role=jitter]", root).addEventListener("change", (e) => { jitter = e.target.checked; compute(); draw(); });
   draw();
   return () => chart.observer.disconnect();
 }
@@ -212,7 +212,7 @@ export function mountPayments(root) {
     <div class="bk-head">
       <div class="bk-title">When payments settle, and when each version asks</div>
       <label class="bk-inline">Workload <select data-role="workload">${Object.entries(WORKLOADS).map(([k, w]) => `<option value="${k}">${w.label}</option>`).join("")}</select></label>
-      <div class="bk-chips" data-role="range"></div>
+      <div class="control-tray" data-role="range" role="group" aria-label="How much time to show"></div>
     </div>
     <div class="bk-chart" data-role="chart"></div>
     <div class="bk-readout" data-role="readout"></div>
@@ -238,7 +238,7 @@ export function mountPayments(root) {
     ] });
   };
   $("[data-role=workload]", root).addEventListener("change", (e) => { workload = e.target.value; draw(); });
-  root.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; H = +b.dataset.v; pressOnly(root, "[data-role=range] .bk-chip", b); draw(); });
+  root.addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; H = +b.dataset.v; pressOnly(root, "[data-role=range] button", b); draw(); });
   draw();
   return () => chart.observer.disconnect();
 }
@@ -248,7 +248,7 @@ export function mountLag(root) {
   root.innerHTML = `
     <div class="bk-head">
       <div class="bk-title">Settled payments already showing as done, by seconds after they settled</div>
-      <label class="bk-inline"><input type="checkbox" data-role="push"> Push arrives for 60% of payments</label>
+      <label class="bk-inline"><input class="control-switch" type="checkbox" role="switch" data-role="push"> Push arrives for 60% of payments</label>
     </div>
     <div class="bk-chart" data-role="chart"></div>
     <div class="bk-readout" data-role="readout"></div>
@@ -337,7 +337,7 @@ function shapeSchedules(s, N) {
 export function mountShapes(root) {
   root.innerHTML = `
     <div class="bk-head">
-      <div class="bk-chips" data-role="scenario"></div>
+      <div class="control-tray" data-role="scenario" role="group" aria-label="When the answer tends to land"></div>
       <label class="bk-inline bk-push">Asks <input type="range" data-role="budget" min="8" max="80" value="30"> <span class="bk-mono" data-role="budget-v">30</span></label>
     </div>
     <p class="bk-note bk-scenario" data-role="text"></p>
@@ -364,7 +364,7 @@ export function mountShapes(root) {
     const best = Math.min(...Object.values(r.lags));
     $("[data-role=table]", root).innerHTML = Object.keys(SCHEMES).map((k) => `<tr><td>${swatch(SCHEMES[k].color)} ${SCHEMES[k].name}</td><td class="num">${r.lags[k] === best ? "<b>" + fmtT(r.lags[k]) + "</b>" : fmtT(r.lags[k])}</td></tr>`).join("");
   };
-  root.addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (!b) return; scen = b.dataset.s; pressOnly(root, "[data-role=scenario] .bk-chip", b); draw(); });
+  root.addEventListener("click", (e) => { const b = e.target.closest("button[data-s]"); if (!b) return; scen = b.dataset.s; pressOnly(root, "[data-role=scenario] button", b); draw(); });
   $("[data-role=budget]", root).addEventListener("input", (e) => { N = +e.target.value; $("[data-role=budget-v]", root).textContent = N; draw(); });
   draw();
   return () => chart.observer.disconnect();

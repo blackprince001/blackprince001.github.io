@@ -13,6 +13,8 @@ interface TrainingOptions {
   rounds: number;
   /** How long a whole run takes to watch. */
   seconds?: number;
+  /** 2 plays it twice as fast. */
+  speed?: number;
 }
 
 /** Above 1, the show starts slowly, while each round still changes a lot. */
@@ -20,7 +22,7 @@ const EASE = 2.5;
 const FRAME_BUDGET_MS = 12;
 
 /** Play, pause and step a network through its training. */
-export function useTraining<T extends Trainer>(create: (seed: number) => T, { seed, rounds, seconds = 16 }: TrainingOptions) {
+export function useTraining<T extends Trainer>(create: (seed: number) => T, { seed, rounds, seconds = 16, speed = 1 }: TrainingOptions) {
   const [trainer, setTrainer] = useState(() => create(seed));
   const [round, setRound] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -32,7 +34,7 @@ export function useTraining<T extends Trainer>(create: (seed: number) => T, { se
     const timeAt = (done: number) => seconds * (done / rounds) ** (1 / EASE);
     let time = timeAt(progress.current);
     const tick = (now: number) => {
-      time += Math.min(0.05, Math.max(0, now - last) / 1000);
+      time += speed * Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
       const target = Math.min(rounds, Math.ceil(rounds * (time / seconds) ** EASE));
       const stopBy = performance.now() + FRAME_BUDGET_MS;
@@ -53,7 +55,7 @@ export function useTraining<T extends Trainer>(create: (seed: number) => T, { se
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, trainer, rounds, seconds]);
+  }, [playing, trainer, rounds, seconds, speed]);
 
   return {
     /** Changes in place as it learns. `round` is what tells React to draw it again. */

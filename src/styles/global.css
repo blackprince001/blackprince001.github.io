@@ -568,12 +568,80 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .interactive-island__fallback { margin: 0 0 0.75rem !important; color: var(--muted); font-size: var(--body-size); line-height: var(--body-line-height); }
 .interactive-island noscript { display: block; margin-top: 0.75rem; color: var(--muted); font-size: var(--body-size); }
 
-.component-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.35rem; border: 0; border-radius: 0.35rem; padding: 0.6rem 0.85rem; background: var(--ink); color: var(--page); cursor: pointer; font-family: var(--sans); font-size: var(--control-size); line-height: 1; }
+/* Figure controls. One set for every post: components/ui/controls.tsx draws them in React, and
+   figures without React use the same names. Each kind of choice has its own shape. */
+:root { --control: #efefec; --control-hover: #e4e4e0; --control-on: #ffffff; --control-on-shadow: 0 1px 3px rgb(0 0 0 / 14%); --control-radius: 0.8rem; }
+@media (prefers-color-scheme: dark) {
+  :root { --control: #1f1f1d; --control-hover: #2b2b28; --control-on: #454541; --control-on-shadow: none; }
+}
+.component-button, .control-play, .control-icon, .control-tray, .control-stepper, .control-stat, .demo-icon-button { font: 550 var(--caption-size)/1 var(--label-font); font-variant-numeric: tabular-nums; }
+.control-play, .control-icon, .control-tray button, .control-stepper button, .demo-icon-button { border: 0; padding: 0; color: var(--ink); cursor: pointer; }
+.control-play:focus-visible, .control-icon:focus-visible, .control-tray button:focus-visible, .control-stepper button:focus-visible, .component-button:focus-visible, .demo-icon-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.control-play svg, .control-icon svg, .control-stepper svg { width: 1.1rem; height: 1.1rem; }
+
+.component-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.75rem; border: 0; border-radius: var(--control-radius); padding: 0 1.1rem; background: var(--ink); color: var(--page); cursor: pointer; }
 .component-button svg { width: 0.9rem; height: 0.9rem; }
-.component-button--quiet { background: transparent; color: var(--muted); }
-.component-button:hover:not(:disabled) { opacity: 0.82; }
+.component-button--quiet { background: var(--control); color: var(--ink); }
+.component-button:hover:not(:disabled) { opacity: 0.86; }
+.component-button--quiet:hover:not(:disabled) { background: var(--control-hover); opacity: 1; }
 .component-button:active:not(:disabled) { transform: scale(0.97); }
 .component-button:disabled { cursor: not-allowed; opacity: 0.35; }
+
+/* The main action. */
+.control-play { display: inline-flex; align-items: center; gap: 0.8rem; border-radius: 999px; background: none; }
+.control-play__face { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--ink); color: var(--page); transition: transform 140ms ease-out; }
+.control-play svg { fill: currentColor; }
+.control-play[data-shows="replay"] svg { fill: none; }
+/* A triangle looks off centre until it's nudged. */
+.control-play[data-shows="play"] svg { transform: translateX(1.5px); }
+.control-play:active .control-play__face { transform: scale(0.94); }
+.control-play[aria-disabled="true"] { cursor: progress; }
+.control-play[aria-disabled="true"] .control-play__face { opacity: 0.45; }
+
+.control-icon, .demo-icon-button { display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--control); }
+.control-icon[aria-disabled="true"] { cursor: default; opacity: 0.4; }
+.control-icon:active, .demo-icon-button:active { transform: scale(0.95); }
+
+/* One of a few. */
+.control-tray { display: inline-flex; flex-wrap: wrap; gap: 0.15rem; max-width: 100%; border-radius: var(--control-radius); padding: 0.25rem; background: var(--control); }
+.control-tray button { min-height: 2.25rem; border-radius: calc(var(--control-radius) - 0.25rem); padding: 0 0.9rem; background: none; color: var(--muted); font: inherit; }
+.control-tray button[aria-pressed="true"] { background: var(--control-on); box-shadow: var(--control-on-shadow); color: var(--ink); }
+
+/* Up or down through a list. */
+.control-stepper { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; border-radius: 999px; padding: 0 0.3rem 0 1.1rem; background: var(--control); }
+.control-stepper__label { margin-right: 0.35rem; color: var(--muted); }
+.control-stepper button { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 50%; background: var(--control-on); box-shadow: var(--control-on-shadow); }
+.control-stepper button[aria-disabled="true"] { cursor: default; opacity: 0.4; }
+.control-stepper svg { width: 0.95rem; height: 0.95rem; }
+.control-stepper__value { display: grid; justify-items: center; }
+.control-stepper__value > span { height: 0; overflow: hidden; visibility: hidden; }
+
+/* On or off. Goes on a checkbox. */
+.control-switch { position: relative; flex-shrink: 0; width: 2.75rem; height: 1.6rem; margin: 0; appearance: none; border-radius: 999px; background: color-mix(in srgb, var(--soft) 45%, transparent); cursor: pointer; transition: background-color 160ms ease-out; }
+.control-switch::after { position: absolute; top: 0.2rem; left: 0.2rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--page); content: ""; transition: transform 160ms ease-out; }
+.control-switch:checked { background: var(--ink); }
+.control-switch:checked::after { transform: translateX(1.15rem); }
+.control-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* A count to keep an eye on. */
+.control-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.6rem; }
+.control-stats > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.control-stat { display: grid; gap: 0.6rem; border-radius: 1rem; padding: 1rem 1.1rem; background: var(--control); color: var(--muted); }
+.control-stat__label { line-height: 1.35; }
+.control-stat b { margin-right: 0.15rem; color: var(--ink); font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; }
+.control-stat__bar { height: 0.35rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--soft) 35%, transparent); }
+.control-stat__bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; }
+
+@media (hover: hover) {
+  .control-icon:hover, .demo-icon-button:hover { background: var(--control-hover); }
+  .control-tray button:hover { color: var(--ink); }
+}
+@media (pointer: coarse) {
+  .control-tray button { min-height: 2.75rem; }
+  .control-stepper { min-height: 3.25rem; }
+  .control-stepper button { width: 2.75rem; height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .control-play__face, .control-switch, .control-switch::after { transition: none; } }
 
 /* Open figures share the article width; controls sit beneath the visualization. */
 .demo { min-width: 0; color: var(--ink); font-size: var(--body-size); }
@@ -585,23 +653,21 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .demo-control-grid > * { min-width: 0; }
 .demo-control-grid select { width: 100%; font-size: var(--control-size); }
 .demo-slider__label { display: block; margin-bottom: 0.5rem; font-size: var(--control-size); }
-.demo-slider__track { position: relative; height: 2.5rem; overflow: hidden; border-radius: 0.4rem; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.demo-slider__track { position: relative; height: 2.5rem; overflow: hidden; border-radius: var(--control-radius); background: var(--control); }
 .demo-slider__track:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
-.demo-slider__fill { position: absolute; inset: 0 auto 0 0; background: var(--page); }
+.demo-slider__fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--soft) 32%, var(--control)); }
 .demo-slider__thumb { position: absolute; top: 0.3rem; bottom: 0.3rem; width: 3px; border-radius: 2px; background: var(--ink); }
 .demo-slider__value, .demo-slider__max { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; font-family: var(--mono); font-size: var(--metadata-size); font-variant-numeric: tabular-nums; }
 .demo-slider__value { left: 0.5rem; border-radius: 0.25rem; padding: 0.1rem 0.4rem; background: var(--ink); color: var(--page); }
 .demo-slider__max { right: 0.5rem; color: var(--ink); }
 .demo-slider input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.demo-icon-button, .demo-preset { border: 1px solid color-mix(in srgb, var(--soft) 30%, transparent); border-radius: 0.35rem; padding: 0.45rem 0.65rem; background: transparent; color: var(--muted); font-size: var(--metadata-size); }
-.demo-icon-button { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; flex-shrink: 0; }
-.demo-preset[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 .demo-viewport { height: clamp(18rem, 58vw, 26rem); }
 .demo:not(.demo-shell) > .demo-toolbar { padding: 1rem; }
 .demo:not(.demo-shell) .demo-controls { padding-inline: 1rem; }
-.demo-details { width: min(100%, 36rem); margin-inline: auto; flex-shrink: 0; border-top: 1px solid color-mix(in srgb, var(--soft) 20%, transparent); }
-.demo-details__toggle { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; border: 0; padding: 0.75rem 0; background: transparent; color: var(--muted); font-size: var(--control-size); }
-.demo-details__body { padding-bottom: 1rem; }
+.demo-details { width: min(100%, 36rem); margin-inline: auto; flex-shrink: 0; }
+.demo-details__toggle { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; border: 0; border-radius: var(--control-radius); padding: 0 1.1rem 0 0.9rem; background: var(--control); color: var(--ink); cursor: pointer; font: 550 var(--caption-size)/1 var(--label-font); }
+.demo-details__toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.demo-details__body { padding-block: 1rem; }
 .demo-details__body--fullscreen { max-height: 40vh; overflow-y: auto; }
 .demo-details-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .demo-card { min-width: 0; padding-block: 1rem; border-top: 1px solid color-mix(in srgb, var(--soft) 20%, transparent); }
@@ -831,7 +897,6 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 /* Links and buttons that take you somewhere or do something: Plex, slightly
    smaller than body text because its lowercase letters are taller. */
 .text-link, .section-heading .text-link, .project-links .text-link, .article-back, .page-home-link, .site-nav a,
-.component-button,
 .project-lightbox__close, .article-figure__dialog-close, .article-suggestion a {
   font-family: var(--label-font);
   font-size: var(--action-size);

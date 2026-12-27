@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { Sum } from "./network";
 import { ColourKey, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
+import { Tray } from "@/components/ui/controls";
 import { Slider, useWidth } from "./parts";
 import { FOUR_BASE, FOUR_NEURONS, PAIRS, PAIR_SHIFT, adds, fires, fourGuess } from "./recorded";
 
@@ -216,10 +217,13 @@ export function ClickNetwork() {
     <div className="tt tt--network">
       <div className="tt-panel">
         <Diagram view={view} off={off} sum={sum} start={start} total={valueAt(sum)} onPick={(i) => setView(same(view, [i]) ? "all" : [i])} />
-        <div className="tt-actions" role="group" aria-label="Which neurons to look at">
-          <button type="button" className="tt-question" aria-pressed={view === "all"} onClick={() => setView("all")}>all four</button>
-          <button type="button" className="tt-question" aria-pressed={isSum} onClick={() => setView(PAIRS.sum)}>a + b pair</button>
-          <button type="button" className="tt-question" aria-pressed={isDifference} onClick={() => setView(PAIRS.difference)}>a − b pair</button>
+        <div className="tt-actions">
+          <Tray
+            label="Which neurons to look at"
+            options={[{ value: "all", name: "all four" }, { value: "sum", name: "a + b pair" }, { value: "difference", name: "a − b pair" }]}
+            value={view === "all" ? "all" : isSum ? "sum" : isDifference ? "difference" : null}
+            onChange={(next) => setView(next === "all" ? "all" : PAIRS[next as keyof typeof PAIRS])}
+          />
         </div>
         <p className="tt-message tt-message--short" role="status">{message}</p>
         <div className="tt-actions tt-actions--slot">

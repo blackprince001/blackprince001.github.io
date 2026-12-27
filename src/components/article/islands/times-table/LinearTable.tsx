@@ -1,3 +1,4 @@
+import { PlayButton } from "@/components/ui/controls";
 import { useEffect, useState } from "react";
 import type { Sum } from "./network";
 import { ColourKey, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
@@ -67,12 +68,16 @@ export function LinearTable() {
       <p className="tt-score"><b>{right}</b> of 100 right, and off by <b className="tt-word--miss">{averageMiss.toFixed(1)}</b> on average.</p>
       <p className="tt-detail">{cell && `${a} × ${b}: it says ${whole(guessFor(weights, cell))}, ${describeMiss(guessFor(weights, cell) - a * b)}.`}</p>
       <div className="tt-actions tt-actions--centre">
-        <button type="button" className="component-button" aria-disabled={phase === "learning"} onClick={() => {
-          if (phase === "ready") setPhase("learning");
-          if (phase === "done") { setWeights(START); setPhase("ready"); setCell(null); }
-        }}>
-          {phase === "ready" ? "Let it learn" : phase === "learning" ? "Learning…" : "Start again"}
-        </button>
+        <PlayButton
+          shows={phase === "done" ? "replay" : "play"}
+          label={phase === "ready" ? "Let it learn" : phase === "learning" ? "Learning…" : "Start again"}
+          showLabel
+          busy={phase === "learning"}
+          onClick={() => {
+            if (phase === "ready") setPhase("learning");
+            if (phase === "done") { setWeights(START); setPhase("ready"); setCell(null); }
+          }}
+        />
       </div>
     </div>
   );

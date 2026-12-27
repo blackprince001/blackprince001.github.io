@@ -35,14 +35,3 @@ export function Slider({ name, value, min, max, step, says, onChange, children, 
     </label>
   );
 }
-
-/** One count, with a bar showing how far along it is. */
-export function Tally({ label, count, of, unit = "" }: { label: string; count: number; of: number; unit?: string }) {
-  return (
-    <div className="tt-tally">
-      <span>{label}</span>
-      <span><b>{count.toLocaleString("en")}</b> of {of.toLocaleString("en")}{unit}</span>
-      <span className="tt-bar" aria-hidden="true"><span style={{ transform: `scaleX(${count / of})` }} /></span>
-    </div>
-  );
-}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TRAINING_STEPS, seededRandom } from "./settings";
 import type { Network, Sum } from "./network";
-import { Tally } from "./parts";
+import { PlayButton, Stat, Tray } from "@/components/ui/controls";
 import { ColourKey, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
 import "./times-table.css";
 
@@ -161,13 +161,13 @@ export function LearningTable() {
   const answer = asked && network.current ? network.current.guess([asked])[0] : null;
   const own = asked ?? [12, 12];
   const mainButton = {
-    ready: { label: "Watch it learn", act: start },
-    loading: { label: "Loading…", act: () => {} },
-    learning: { label: "Pause", act: () => setPhase("paused") },
-    paused: { label: "Carry on", act: () => setPhase("learning") },
-    done: { label: "Watch again", act: start },
-    failed: { label: "Try again", act: start },
-  }[phase];
+    ready: { shows: "play", label: "Watch it learn", act: start },
+    loading: { shows: "play", label: "Loading…", act: () => {} },
+    learning: { shows: "pause", label: "Pause", act: () => setPhase("paused") },
+    paused: { shows: "play", label: "Carry on", act: () => setPhase("learning") },
+    done: { shows: "replay", label: "Watch again", act: start },
+    failed: { shows: "replay", label: "Try again", act: start },
+  }[phase] as { shows: "play" | "pause" | "replay"; label: string; act: () => void };
   const message = {
     ready: `It gets ${100 - HIDDEN_COUNT} answers to study. The ${HIDDEN_COUNT} question marks stay hidden from it.`,
     loading: "Getting the network ready.",
@@ -189,21 +189,22 @@ export function LearningTable() {
         <p className="tt-message" role="status">{message}</p>
 
         {guesses && (
-          <div className="tt-tallies">
-            <Tally label="Times through the table" count={rounds} of={TRAINING_STEPS} />
-            <Tally label="Answers it studied" count={shownRight} of={100 - HIDDEN_COUNT} unit=" right" />
-            <Tally label="Answers it never saw" count={hiddenRight} of={HIDDEN_COUNT} unit=" right" />
+          <div className="control-stats">
+            <Stat label="Times through the table" count={rounds} of={TRAINING_STEPS} />
+            <Stat label="Studied ones right" count={shownRight} of={100 - HIDDEN_COUNT} />
+            <Stat label="Hidden ones right" count={hiddenRight} of={HIDDEN_COUNT} />
           </div>
         )}
 
         {phase === "done" && (
           <div className="tt-questions">
             <div className="tt-actions">
-              {QUESTIONS.map((sum) => (
-                <button key={key(sum)} type="button" className="tt-question" aria-pressed={asked !== null && key(asked) === key(sum)} onClick={() => setAsked(sum)}>
-                  {sum[0]} × {sum[1]}
-                </button>
-              ))}
+              <Tray
+                label="Ask it something bigger"
+                options={QUESTIONS.map((sum) => ({ value: key(sum), name: `${sum[0]} × ${sum[1]}` }))}
+                value={asked && key(asked)}
+                onChange={(next) => setAsked(QUESTIONS.find((sum) => key(sum) === next)!)}
+              />
             </div>
             <div className="tt-own">
               <span>or your own</span>
@@ -218,7 +219,7 @@ export function LearningTable() {
         )}
 
         <div className="tt-actions">
-          <button type="button" className={`component-button${phase === "done" ? " component-button--quiet" : ""}`} aria-disabled={phase === "loading"} onClick={mainButton.act}>{mainButton.label}</button>
+          <PlayButton shows={mainButton.shows} label={mainButton.label} showLabel busy={phase === "loading"} onClick={mainButton.act} />
           {(phase === "ready" || phase === "done") && (
             <button type="button" className="component-button component-button--quiet" onClick={() => { reset(); setSeed((s) => s + 1); }}>Hide different squares</button>
           )}

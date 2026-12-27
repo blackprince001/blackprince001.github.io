@@ -4,6 +4,7 @@ import "./times-table.css";
 import { CURVE_FIGURES } from "./CurveFigures";
 import { ClickNetwork, Machine, Wiring } from "./MachineFigures";
 import { Surface } from "./SurfaceFigure";
+import { Tray } from "@/components/ui/controls";
 import { EDGE, Slider, useWidth } from "./parts";
 
 const STEP_SIZES = [{ name: "small", size: 0.003 }, { name: "bigger", size: 0.018 }, { name: "too big", size: 0.021 }];
@@ -124,10 +125,8 @@ function Valley({ width, chooseSize = false }: { width: number; chooseSize?: boo
   return (
     <>
       {chooseSize && (
-        <div className="tt-actions tt-actions--centre" role="group" aria-label="Step size">
-          {STEP_SIZES.map((option) => (
-            <button key={option.name} type="button" className="tt-question" aria-pressed={size === option.size} onClick={() => { setSize(option.size); restart(); }}>{option.name}</button>
-          ))}
+        <div className="tt-actions tt-actions--centre">
+          <Tray label="Step size" options={STEP_SIZES.map((option) => ({ value: option.size, name: option.name }))} value={size} onChange={(next) => { setSize(next); restart(); }} />
         </div>
       )}
       <p className="tt-rule" role={chooseSize ? "status" : undefined}>

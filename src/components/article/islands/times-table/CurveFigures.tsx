@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Stepper } from "@/components/ui/controls";
 import { EDGE, Slider } from "./parts";
 import { FOUR_NEURONS, PAIRS, SQUARE_FITS, fires, fourGuess, shrink } from "./recorded";
 
@@ -85,10 +86,8 @@ function Bends({ width }: FigureProps) {
   const averageMiss = numbers.reduce((sum, n) => sum + Math.abs(guess(n) - n * n), 0) / 10;
   return (
     <>
-      <div className="tt-actions tt-actions--centre" role="group" aria-label="How many neurons">
-        {["no neurons", "1", "2", "3"].map((name, n) => (
-          <button key={name} type="button" className="tt-question" aria-pressed={count === n} aria-label={n ? `${n} neuron${n > 1 ? "s" : ""}` : name} onClick={() => setCount(n)}>{name}</button>
-        ))}
+      <div className="tt-actions tt-actions--centre">
+        <Stepper label="Neurons" options={[0, 1, 2, 3].map((n) => ({ value: n, name: String(n) }))} value={count} onChange={setCount} />
       </div>
       <p className="tt-rule" role="status">{count ? `${count} neuron${count > 1 ? "s" : ""}` : "A straight line"}, off by <b className="tt-word--miss">{averageMiss < 1 ? averageMiss.toFixed(2) : averageMiss.toFixed(1)}</b> on average</p>
       <svg className="tt-svg" viewBox={`0 0 ${width} 290`} width={width} height={290} role="img" aria-label="The square numbers from 1 to 100, and the line that tries to follow them">

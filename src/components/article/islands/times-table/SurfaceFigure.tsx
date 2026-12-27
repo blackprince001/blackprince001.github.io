@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent } from "react";
+import { Tray } from "@/components/ui/controls";
 import { Slider } from "./parts";
 import { fourGuess, squaringGuess } from "./recorded";
 
@@ -62,9 +63,8 @@ export function Surface({ width }: { width: number }) {
   const says = Math.round(network(far, far));
   return (
     <>
-      <div className="tt-actions tt-actions--centre" role="group" aria-label="What the neurons are made of">
-        <button type="button" className="tt-question" aria-pressed={!squares} onClick={() => setSquares(false)}>neurons that bend</button>
-        <button type="button" className="tt-question" aria-pressed={squares} onClick={() => setSquares(true)}>neurons that square</button>
+      <div className="tt-actions tt-actions--centre">
+        <Tray label="What the neurons are made of" options={[{ value: false, name: "neurons that bend" }, { value: true, name: "neurons that square" }]} value={squares} onChange={setSquares} />
       </div>
       <p className="tt-rule">{far} × {far} = <b>{(far * far).toLocaleString("en")}</b>, <b className="tt-word--guess">network</b> says <b className="tt-word--guess">{says.toLocaleString("en")}</b></p>
       <svg className="tt-svg tt-surface" viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={`Two sheets over the multiplication table out to ${far} times ${far}. At the far corner the real one is ${far * far} high and the network's is ${says}.`} onPointerDown={grab} onPointerMove={drag} onPointerUp={letGo} onPointerCancel={letGo}>

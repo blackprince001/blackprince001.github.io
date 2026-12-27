@@ -16,7 +16,6 @@
 .tt-word--miss { color: var(--miss-text); }
 
 .tt, .tt-small, .tt-full { color: var(--ink); font-family: var(--label-font); font-size: var(--caption-size); }
-.tt .component-button, .tt-small .component-button { font-family: inherit; }
 .tt {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -47,14 +46,12 @@
 .tt-swatch[data-hidden="true"] { border: 2px dashed var(--ink); background: none; }
 
 .tt-panel { display: grid; gap: 1.5rem; }
-.tt-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.tt-actions .component-button { min-height: 2.75rem; font-size: var(--caption-size); }
+.tt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 
 .tt .tt-detail, .tt-small .tt-detail { min-height: 1.5em; margin-top: 0.9rem !important; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
 
 /* Tall enough for the last stage, so the table doesn't move as the panel fills in. */
 .tt-panel--steps { align-content: center; min-height: 30rem; gap: 1.75rem; }
-.tt-panel--steps .component-button--quiet:first-child { margin-left: -0.85rem; }
 @media (max-width: 52rem) {
   .tt-panel--steps { align-content: start; min-height: 0; }
   .tt .tt-detail:empty, .tt-actions--slot:empty { display: none; }
@@ -63,18 +60,9 @@
   .article-body > .interactive-island:has(.tt, .tt-small) { margin-block: 2.25rem; }
 }
 .tt-message { font-size: 1.125rem !important; line-height: 1.5 !important; text-wrap: pretty; }
-.tt-tallies { display: grid; gap: 1.25rem; }
-.tt-tally { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; font-variant-numeric: tabular-nums; }
-.tt-bar { flex: 0 0 100%; height: 0.4rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--soft) 30%, transparent); }
-.tt-bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; }
 .tt-questions { display: grid; gap: 0.9rem; }
-.tt-question { min-height: 2.75rem; border: 0; border-radius: 0.35rem; padding: 0 0.9rem; background: var(--chip); color: var(--ink); font: 500 var(--caption-size)/1 var(--label-font); cursor: pointer; }
-.tt-question:hover { background: var(--chip-hover); }
-.tt-question:active { transform: scale(0.97); }
-.tt-question[aria-pressed="true"] { background: var(--ink); color: var(--page); }
-.tt-question:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .tt-own { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); }
-.tt-own input { width: 3.5rem; min-height: 2.75rem; border: 0; border-radius: 0.35rem; padding: 0; appearance: textfield; background: var(--chip); color: var(--ink); font: 500 var(--caption-size)/1 var(--label-font); text-align: center; font-variant-numeric: tabular-nums; }
+.tt-own input { width: 3.5rem; min-height: 2.75rem; border: 0; border-radius: var(--control-radius); padding: 0; appearance: textfield; background: var(--control); color: var(--ink); font: 500 var(--caption-size)/1 var(--label-font); text-align: center; font-variant-numeric: tabular-nums; }
 .tt-own input::-webkit-inner-spin-button, .tt-own input::-webkit-outer-spin-button { margin: 0; appearance: none; }
 .tt-own input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .tt-answer { min-height: 1.6em; font-size: 1.0625rem !important; font-variant-numeric: tabular-nums; }
@@ -105,9 +93,9 @@
 .tt-slider__names { position: relative; width: 100%; height: 1.4em; }
 .tt-slider__names > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 /* The site's own demo slider, a little shorter. */
-.tt-slider__bar { position: relative; display: block; width: 100%; height: 2rem; overflow: hidden; border-radius: 0.4rem; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.tt-slider__bar { position: relative; display: block; width: 100%; height: 2rem; overflow: hidden; border-radius: var(--control-radius); background: var(--control); }
 .tt-slider__bar:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
-.tt-slider__fill { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.tt-slider__fill { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--soft) 45%, var(--control)); }
 .tt-slider__mark { position: absolute; top: 0; bottom: 0; width: 3px; transform: translateX(-50%); background: var(--muted); }
 .tt-slider__thumb { position: absolute; top: 0.2rem; bottom: 0.2rem; width: 8px; transform: translateX(-50%); border-radius: 4px; background: var(--ink); }
 .tt-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; opacity: 0; cursor: ew-resize; }
@@ -159,9 +147,9 @@ button.tt-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 
 .tt-swap { display: grid; align-content: center; min-height: 6.5rem; }
 .tt-unseen { position: absolute; transform: translateY(-50%); color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
 .tt-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-.tt-ask { display: grid; gap: 0.2rem; border: 0; border-radius: 0.5rem; padding: 0.85rem 1rem; background: var(--surface); color: var(--ink); font: 500 0.875rem/1.4 var(--label-font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.tt-ask { display: grid; gap: 0.2rem; border: 0; border-radius: 1rem; padding: 0.95rem 1.1rem; background: var(--control); color: var(--ink); font: 500 0.875rem/1.4 var(--label-font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
 .tt-ask b { font-size: 1.0625rem; font-weight: 600; }
-.tt-ask:hover { background: var(--chip-hover); }
+.tt-ask:hover { background: var(--control-hover); }
 .tt-ask:active { transform: scale(0.98); }
 .tt-ask[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); }
 .tt-ask:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -194,5 +182,5 @@ button.tt-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 
 
 /* The live network. Room for a neuron's sum is kept free, so opening one doesn't move the page. */
 .tt-inside { display: grid; align-content: start; min-height: 13rem; }
-.tt-tallies--below { margin-top: 1.5rem; }
+.tt-stats { margin-top: 1.5rem; }
 @media (max-width: 52rem) { .tt-inside { min-height: 0; } }

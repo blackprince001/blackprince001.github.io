@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Grid, Line } from "@react-three/drei";
 import { FrameAxes, BODY_FRAME_COLORS, WORLD_FRAME_COLORS } from "./FrameAxes";
+import { Tray } from "@/components/ui/controls";
 import { DemoSlider } from "@/components/ui/demo-slider";
 import { InfoPanel, InfoCard } from "./demo-panel";
 import { Latex, matrixTex, vectorTex } from "@/components/ui/latex";
@@ -217,16 +218,15 @@ export default function AxisAngleDemo() {
         {/* Presets */}
         <div className="flex gap-2 flex-wrap items-center">
           <span className="text-sm text-zinc-500 dark:text-zinc-400">Presets:</span>
-          {presets.map((p) => (
-            <button
-              key={p.name}
-              onClick={() => { setAxisX(p.x); setAxisY(p.y); setAxisZ(p.z); }}
-              className="demo-preset"
-              aria-pressed={axisX === p.x && axisY === p.y && axisZ === p.z}
-            >
-              {p.name}
-            </button>
-          ))}
+          <Tray
+            label="Presets"
+            options={presets.map((p) => ({ value: p.name, name: p.name }))}
+            value={presets.find((p) => axisX === p.x && axisY === p.y && axisZ === p.z)?.name ?? null}
+            onChange={(name) => {
+              const p = presets.find((preset) => preset.name === name)!;
+              setAxisX(p.x); setAxisY(p.y); setAxisZ(p.z);
+            }}
+          />
         </div>
       </div>
 

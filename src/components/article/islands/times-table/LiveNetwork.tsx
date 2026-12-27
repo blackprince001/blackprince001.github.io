@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { Dices, StepForward } from "lucide-react";
+import { IconButton, PlayButton, Stat, Stepper } from "@/components/ui/controls";
 import { Heatmap } from "@/components/graphics/network/Heatmap";
 import { NetworkDiagram } from "@/components/graphics/network/NetworkDiagram";
 import { NeuronCard, decimals } from "@/components/graphics/network/NeuronCard";
@@ -7,7 +9,6 @@ import { useSignal, useTraining } from "@/components/graphics/network/use-traini
 import type { Sum } from "./network";
 import { shrink } from "./recorded";
 import { ColourKey, NUMBERS, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
-import { Tally } from "./parts";
 import "./times-table.css";
 
 const ROUNDS = 12000;
@@ -15,6 +16,8 @@ const ROUNDS = 12000;
 const FIRST_SEED = 27;
 /** The network answers in small numbers. This many times bigger, plus this much, is a real answer. */
 const SCALE = 50;
+
+const SPEEDS = [{ value: 0.4, name: "Slow" }, { value: 1, name: "Medium" }, { value: 3, name: "Fast" }];
 
 const INPUTS = SUMS.map((sum) => sum.map(shrink));
 const ANSWERS = SUMS.map(([a, b]) => [(a * b) / SCALE - 1]);
@@ -29,7 +32,8 @@ function patternOf(values: number[]) {
 
 /** The post's four-neuron network, learning from scratch, with everything inside it on show. */
 export function LiveNetwork() {
-  const { trainer, round, playing, done, play, pause, step, restart } = useTraining(create, { seed: FIRST_SEED, rounds: ROUNDS });
+  const [speed, setSpeed] = useState(1);
+  const { trainer, round, playing, done, play, pause, step, restart } = useTraining(create, { seed: FIRST_SEED, rounds: ROUNDS, speed });
   const { signal, send, stop } = useSignal(2);
   const [sum, setSum] = useState<Sum>([7, 8]);
   const [open, setOpen] = useState<number | null>(null);
@@ -56,7 +60,7 @@ export function LiveNetwork() {
   const message = travelling
     ? signal < 1 ? <>{a} and {b} go to all four neurons, each on its own wire.</> : <>Each neuron sends on one number. Blue dots add to the guess, and grey ones take away.</>
     : playing ? <>Watch the stripes turn as the orange fades.</>
-    : round === 0 ? <>Its 17 numbers are random, so its guesses are too.</>
+    : round === 0 ? <>Its 17 numbers are random, so its guesses are too. Press play to watch it learn.</>
     : done ? onSum === 2
       ? <>Two neurons ended up watching <b>a + b</b>, and two watching <b>a − b</b>. Click one to see its sum.</>
       : <>This start settled on a different arrangement. Click a neuron to see its sum.</>
@@ -65,6 +69,7 @@ export function LiveNetwork() {
   const choose = (next: Sum) => { stop(); setSum(next); };
   const follow = () => { pause(); setOpen(null); send(); };
   const learn = () => { stop(); play(); };
+  const shuffle = () => { stop(); restart(Math.floor(Math.random() * 2 ** 31)); };
 
   return (
     <div className="tt tt--live">
@@ -87,10 +92,15 @@ export function LiveNetwork() {
           }}
         />
         <div className="tt-actions">
-          {!done && <button type="button" className="component-button" onClick={playing ? pause : learn}>{playing ? "Pause" : round ? "Carry on" : "Watch it learn"}</button>}
-          {!done && !playing && <button type="button" className="component-button component-button--quiet" onClick={() => { stop(); step(); }}>One round</button>}
-          {round > 0 && !playing && <button type="button" className={`component-button${done ? "" : " component-button--quiet"}`} onClick={() => { stop(); restart(Math.floor(Math.random() * 2 ** 31)); }}>New random start</button>}
-          {!playing && <button type="button" className="component-button component-button--quiet" onClick={follow}>Follow {a} × {b}</button>}
+          <PlayButton
+            shows={playing ? "pause" : done ? "replay" : "play"}
+            label={playing ? "Pause" : done ? "Watch a new random start" : round ? "Carry on" : "Watch it learn"}
+            onClick={playing ? pause : done ? () => { shuffle(); play(); } : learn}
+          />
+          <IconButton label="One round" off={playing || done} onClick={() => { stop(); step(); }}><StepForward aria-hidden="true" /></IconButton>
+          <IconButton label="New random start" off={playing} onClick={shuffle}><Dices aria-hidden="true" /></IconButton>
+          <Stepper label="Speed" options={SPEEDS} value={speed} onChange={setSpeed} />
+          <button type="button" className="component-button component-button--quiet" onClick={follow}>Follow {a} × {b}</button>
         </div>
         <div className="tt-inside">
           {open === null
@@ -120,9 +130,9 @@ export function LiveNetwork() {
           followPointer={false}
         />
         <ColourKey />
-        <div className="tt-tallies tt-tallies--below">
-          <Tally label="Times through the table" count={round} of={ROUNDS} />
-          <Tally label="Answers" count={right} of={100} unit=" right" />
+        <div className="control-stats tt-stats">
+          <Stat label="Times through the table" count={round} of={ROUNDS} />
+          <Stat label="Squares right" count={right} of={100} />
         </div>
       </div>
     </div>
