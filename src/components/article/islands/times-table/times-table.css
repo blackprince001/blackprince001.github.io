@@ -27,8 +27,8 @@
 }
 
 .tt p, .tt-small p { margin: 0 !important; font-size: inherit; line-height: 1.5; }
-.tt-grid { display: grid; gap: 2px; }
-.tt-row { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; }
+.tt-grid { position: relative; display: grid; gap: 2px; }
+.tt-row { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 2px; }
 .tt-head, .tt-cell {
   display: grid; place-items: center; aspect-ratio: 1;
   font-family: var(--label-font); font-size: clamp(0.6875rem, 2.6vw, 0.875rem); font-variant-numeric: tabular-nums;
@@ -40,9 +40,13 @@
 .tt-cell[data-on="true"] { outline: 2px solid var(--ink); outline-offset: -1px; }
 .tt-cell:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; z-index: 1; }
 
+/* Ten squares each way, starting after the row and column of headings. */
+.tt-taught { --square: calc((100% - (var(--columns) - 1) * 2px) / var(--columns)); position: absolute; top: var(--square); left: var(--square); width: calc(var(--square) * 10 + 22px); height: calc(var(--square) * 10 + 22px); border: 2px solid var(--ink); border-radius: 0.3rem; pointer-events: none; }
+
 .tt-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1.5rem; margin-top: 1rem; color: var(--muted); font-size: var(--metadata-size); }
 .tt-key { display: inline-flex; align-items: center; gap: 0.6rem; }
 .tt-swatch { width: 1rem; height: 1rem; border-radius: 0.2rem; background: color-mix(in srgb, var(--wrong) calc(var(--strength) * var(--strongest)), var(--right)); }
+.tt-swatch[data-taught="true"] { box-sizing: border-box; border: 2px solid var(--ink); background: none; }
 .tt-swatch[data-hidden="true"] { border: 2px dashed var(--ink); background: none; }
 
 .tt-panel { display: grid; gap: 1.5rem; }

@@ -56,6 +56,7 @@ const sectionCards = [
   { layout: "cover", file: "projects.png", title: "Projects", description: "Apps and software, and research in reinforcement learning, robotics and computer vision." },
   { layout: "cover", file: "manuscripts.png", title: "Manuscripts", description: "Research manuscripts and technical publications." },
   { layout: "cover", file: "reading.png", title: "Reading", description: "Books shaping my work across engineering, science, fiction, and philosophy." },
+  { layout: "cover", file: "playground.png", title: "Playground", description: "Build a small neural network, teach it the multiplication table, and ask it sums it has never seen." },
   {
     layout: "summary",
     file: "about.png",

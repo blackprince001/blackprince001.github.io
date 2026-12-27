@@ -7,9 +7,9 @@ interface Trainer {
   learn(rounds: number): void;
 }
 
-interface TrainingOptions {
-  /** The first run, so every reader opens on the same one. */
-  seed: number;
+interface TrainingOptions<S> {
+  /** The first run, so every reader opens on the same one. A number, or whatever `create` needs. */
+  seed: S;
   rounds: number;
   /** How long a whole run takes to watch. */
   seconds?: number;
@@ -22,7 +22,7 @@ const EASE = 2.5;
 const FRAME_BUDGET_MS = 12;
 
 /** Play, pause and step a network through its training. */
-export function useTraining<T extends Trainer>(create: (seed: number) => T, { seed, rounds, seconds = 16, speed = 1 }: TrainingOptions) {
+export function useTraining<T extends Trainer, S = number>(create: (seed: S) => T, { seed, rounds, seconds = 16, speed = 1 }: TrainingOptions<S>) {
   const [trainer, setTrainer] = useState(() => create(seed));
   const [round, setRound] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -73,7 +73,7 @@ export function useTraining<T extends Trainer>(create: (seed: number) => T, { se
       trainer.learn(1);
       setRound(++progress.current);
     },
-    restart: (nextSeed: number) => {
+    restart: (nextSeed: S) => {
       progress.current = 0;
       setPlaying(false);
       setRound(0);

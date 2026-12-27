@@ -55,6 +55,8 @@ export function NetworkDiagram({ label, columns, weights, strongest = 1, picked 
   const [ref, width] = useWidth();
   const sizes = columns.map(({ size = NODE }) => size);
   const height = Math.max(...columns.map(({ nodes }, c) => nodes.length * (sizes[c] + GAP)));
+  // Wires get thinner once a column is too full for circles of the usual size.
+  const room = Math.min(1, height / Math.max(...columns.map(({ nodes }) => nodes.length)) / NODE);
 
   const left = sizes[0] / 2, right = width - sizes[sizes.length - 1] / 2;
   const xOf = (c: number) => left + ((right - left) * c) / (columns.length - 1);
@@ -84,12 +86,12 @@ export function NetworkDiagram({ label, columns, weights, strongest = 1, picked 
             className="network-wire"
             data-minus={weight < 0}
             data-faded={!touches(gap, to, from)}
-            strokeWidth={(THINNEST + strength * (THICKEST - THINNEST)).toFixed(2)}
+            strokeWidth={(room * (THINNEST + strength * (THICKEST - THINNEST))).toFixed(2)}
             {...ends}
           />
         ))}
         {along > 0 && wires.filter(({ gap }) => gap === Math.floor(signal!)).map(({ key, gap, to, from, weight, strength, x1, y1, x2, y2 }) => (
-          <circle key={key} className="network-signal" data-minus={(carries?.(gap, to, from) ?? weight) < 0} r={5 + strength * 4} cx={x1 + (x2 - x1) * along} cy={y1 + (y2 - y1) * along} />
+          <circle key={key} className="network-signal" data-minus={(carries?.(gap, to, from) ?? weight) < 0} r={room * (5 + strength * 4)} cx={x1 + (x2 - x1) * along} cy={y1 + (y2 - y1) * along} />
         ))}
       </svg>
       {wireLabel && wires.map(({ key, gap, to, from, x1, y1, x2, y2 }) => {

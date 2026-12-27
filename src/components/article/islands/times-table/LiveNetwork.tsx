@@ -8,27 +8,17 @@ import { createNet, createTrainer, run } from "@/components/graphics/network/mlp
 import { useSignal, useTraining } from "@/components/graphics/network/use-training";
 import type { Sum } from "./network";
 import { shrink } from "./recorded";
-import { ColourKey, NUMBERS, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
+import { ANSWERS, INPUTS, SCALE, patternOf, toAnswer } from "./lesson";
+import { ColourKey, SUMS, TimesGrid, describeMiss, isRight, whole } from "./TimesGrid";
 import "./times-table.css";
 
 const ROUNDS = 12000;
 /** A run that ends with every square right, and the stripes easy to see. */
 const FIRST_SEED = 27;
-/** The network answers in small numbers. This many times bigger, plus this much, is a real answer. */
-const SCALE = 50;
-
 const SPEEDS = [{ value: 0.4, name: "Slow" }, { value: 1, name: "Medium" }, { value: 3, name: "Fast" }];
 
-const INPUTS = SUMS.map((sum) => sum.map(shrink));
-const ANSWERS = SUMS.map(([a, b]) => [(a * b) / SCALE - 1]);
 const create = (seed: number) =>
   createTrainer(createNet([2, 4, 1], "tanh", seed), { inputs: INPUTS, answers: ANSWERS, rate: 0.05, rounds: ROUNDS });
-
-/** One neuron across the whole table, stretched so its smallest is 0 and its biggest is 1. */
-function patternOf(values: number[]) {
-  const low = Math.min(...values), high = Math.max(...values);
-  return NUMBERS.map((_, row) => values.slice(row * 10, row * 10 + 10).map((value) => (value - low) / (high - low || 1)));
-}
 
 /** The post's four-neuron network, learning from scratch, with everything inside it on show. */
 export function LiveNetwork() {
@@ -43,14 +33,14 @@ export function LiveNetwork() {
   const { guesses, patterns } = useMemo(() => {
     const passes = INPUTS.map((input) => run(trainer.net, input));
     return {
-      guesses: passes.map(({ output }) => (output[0] + 1) * SCALE),
+      guesses: passes.map(({ output }) => toAnswer(output[0])),
       patterns: first.shifts.map((_, i) => patternOf(passes.map(({ values }) => values[1][i]))),
     };
   }, [trainer, round]);
 
   const [a, b] = sum;
   const fires = run(trainer.net, sum.map(shrink)).values[1];
-  const start = (last.shifts[0] + 1) * SCALE;
+  const start = toAnswer(last.shifts[0]);
   const adds = fires.map((value, i) => value * last.weights[0][i] * SCALE);
   const guess = guesses[SUMS.findIndex(([x, y]) => x === a && y === b)];
   const right = SUMS.filter((s, i) => isRight(guesses[i], s)).length;

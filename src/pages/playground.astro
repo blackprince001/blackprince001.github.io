@@ -1,0 +1,17 @@
+---
+import { NumbersLab } from "../components/playground/NumbersLab";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Playground — blackprince" description="Build a small neural network, teach it the multiplication table, and ask it sums it has never seen.">
+  <article class="playground">
+    <header class="playground-top">
+      <h1>Playground</h1>
+      <a href="/blog/multiplication-table">How it works</a>
+    </header>
+    <section class="interactive-island" aria-label="Playground: a network learning the multiplication table">
+      <NumbersLab client:load />
+      <noscript>Enable JavaScript to use the playground.</noscript>
+    </section>
+  </article>
+</BaseLayout>

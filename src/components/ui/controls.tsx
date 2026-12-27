@@ -57,15 +57,17 @@ interface StepperProps<T> {
   options: { value: T; name: string }[];
   value: T;
   onChange: (value: T) => void;
+  /** Turn off where its place on the page already says what it's for. It's still read out. */
+  showLabel?: boolean;
 }
 
 /** Go up or down through a short list, one at a time. */
-export function Stepper<T extends string | number>({ label, options, value, onChange }: StepperProps<T>) {
+export function Stepper<T extends string | number>({ label, options, value, onChange, showLabel = true }: StepperProps<T>) {
   const at = options.findIndex((option) => option.value === value);
   const move = (by: number) => { const next = options[at + by]; if (next) onChange(next.value); };
   return (
     <div className="control-stepper" role="group" aria-label={label}>
-      <span className="control-stepper__label" aria-hidden="true">{label}</span>
+      {showLabel && <span className="control-stepper__label" aria-hidden="true">{label}</span>}
       <button type="button" aria-label={`${label}: less`} aria-disabled={at <= 0} onClick={() => move(-1)}><Minus aria-hidden="true" /></button>
       <output className="control-stepper__value">
         {options[at].name}
