@@ -16,7 +16,7 @@ const jobs = [
     <div class="about-intro">
       <p>I’m Prince, a computer engineer from Ghana. {cv.summary}</p>
       <div class="project-links">
-        {contacts.map(({ label, url }) => <a class="text-link" href={url} rel="me noopener noreferrer"><span>{label}</span><ArrowRightIcon /></a>)}
+        {contacts.map(({ label, url }) => <a class="text-link" data-activity="contact_opened" data-activity-name={label} href={url} rel="me noopener noreferrer"><span>{label}</span><ArrowRightIcon /></a>)}
       </div>
     </div>
     <section class="about-section" aria-labelledby="education">

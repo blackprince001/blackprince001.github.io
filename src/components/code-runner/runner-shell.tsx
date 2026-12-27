@@ -1,7 +1,8 @@
 "use client"
 
 import { ChevronDown, Play } from "lucide-react"
-import { type ReactNode, useId } from "react"
+import { type ReactNode, useEffect, useId, useRef } from "react"
+import { activity } from "@/lib/activities"
 
 export interface RunnerOutput {
   text: string
@@ -22,6 +23,11 @@ interface RunnerShellProps {
 
 export function RunnerShell({ filename, runtime, status, output, outputOpen, canRun, onRun, onOutputToggle, children }: RunnerShellProps) {
   const outputId = useId()
+  const wasRunning = useRef(false)
+  useEffect(() => {
+    if (wasRunning.current && status !== "running") activity("code_run", { name: runtime, worked: status === "ready" })
+    wasRunning.current = status === "running"
+  }, [status, runtime])
   const statusLabel = status === "connecting" ? "Connecting" : status === "running" ? "Running" : status === "error" ? "Needs attention" : "Ready"
 
   return (

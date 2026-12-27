@@ -7,6 +7,6 @@ interface Props {
 const { href, title } = Astro.props;
 ---
 
-<a class="tag-pill arxiv-pill" href={href} target="_blank" rel="noreferrer" aria-label={`Read ${title} on arXiv`} data-orrery="arXiv">
+<a class="tag-pill arxiv-pill" data-activity="paper_opened" data-activity-name={title} href={href} target="_blank" rel="noreferrer" aria-label={`Read ${title} on arXiv`} data-orrery="arXiv">
   <img src="/images/arxiv-logo.svg" alt="" aria-hidden="true" width="31" height="14" />
 </a>

@@ -35,6 +35,8 @@ const srcset = (preview: string) => `${preview}-640.webp 640w, ${preview}-1200.w
             class="project-cover__open"
             type="button"
             data-project-open={index}
+            data-activity="project_viewed"
+            data-activity-name={project.name}
             aria-label={`View ${gallery[index].kind === "image" ? "image" : "video"} ${index + 1} of ${gallery.length} from ${project.name}`}
           >
             {item.kind === "video" && index === 0 ? (
@@ -84,6 +86,9 @@ const srcset = (preview: string) => `${preview}-640.webp 640w, ${preview}-1200.w
         {project.links.map((link) => (
           <a
             class="text-link"
+            data-activity="project_visited"
+            data-activity-name={project.name}
+            data-activity-to={link.label}
             href={link.url}
             target={link.url.startsWith("http") ? "_blank" : undefined}
             rel={link.url.startsWith("http") ? "noopener noreferrer" : undefined}

@@ -3,6 +3,7 @@
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { useId, useState } from "react"
 import { RichText } from "@/components/ui/latex"
+import { activity } from "@/lib/activities"
 
 interface QuizAnswer {
   text: string
@@ -39,6 +40,7 @@ export default function Quiz({ quizData }: QuizProps) {
 
   const submit = () => {
     if (selection === null) return
+    activity("quiz_answered", { name: question.question.replaceAll("$", "").slice(0, 120).trim(), correct: question.answers[selection].correct })
     setAnswers((current) => {
       const next = [...current]
       next[questionIndex] = selection

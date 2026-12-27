@@ -101,6 +101,8 @@ const date = new Intl.DateTimeFormat("en", {
               <a
                 class="manuscript-row"
                 data-orrery={publication.title}
+                data-activity="paper_opened"
+                data-activity-name={publication.title}
                 href={publication.pdf ?? publication.link}
                 target="_blank"
                 rel="noopener noreferrer"
