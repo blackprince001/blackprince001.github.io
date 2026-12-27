@@ -114,8 +114,16 @@
       "ClickHouse"
     ],
     "description": [
-      "Orrery shows what people did in your product, in the order they did it. It collects events from the front end and back end and puts them on one timeline per session.",
-      "It also keeps a catalogue of the events you expect, and lists any that arrive without being described there. The next step is letting AI agents read the same data to answer questions. It is still being built."
+      "Orrery shows what people do on your websites and apps: who came, where from, what they pressed and read, and every step of a single visit. Each project is a planet, and the busier ones are bigger.",
+      "It runs on your own server, and this site uses it. Send an event it has never seen and it adds that to its catalogue by itself, ready for you to describe. The names and numbers in these pictures are made up."
+    ],
+    "images": [
+      "/featured-projects/orrery-planets.png",
+      "/featured-projects/orrery-overview.png",
+      "/featured-projects/orrery-visit.png",
+      "/featured-projects/orrery-lists.png",
+      "/featured-projects/orrery-catalog.png",
+      "/featured-projects/orrery-phones.png"
     ],
     "links": []
   },
