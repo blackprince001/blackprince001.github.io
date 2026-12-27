@@ -6,19 +6,19 @@ tag: "Machine Learning"
 
 Being an absolute undefeated master of Filler, I recently built a complete end-to-end system that trains a Deep Q-Network (DQN) to play **Flood-It/Filler**, a territory-capture puzzle game, and deployed it as an interactive web application with real-time AI decision visualization.<AutoNumberedSidenote>Algorithm reference: <a href="https://arxiv.org/abs/1312.5602">"Playing Atari with Deep Reinforcement Learning"</a> by Mnih et al. (2013), which introduced DQN for discrete action spaces.</AutoNumberedSidenote> The project demonstrates how modern reinforcement learning can be applied to strategic games, with full transparency into the AI's decision-making process.
 
-You can play against it right here — Q-values for every move are shown live in the right panel:
+You can play against it right here. The game starts on Medium, so pick Easy to play the DQN from this article. The AI's scores for each colour show up below the game:
 
 <div className="my-10">
   <iframe
     src="https://floodit-ai.vercel.app/"
-    title="Play Flood-It against the DQN agent"
+    title="Play Flood-It against the AI"
     className="w-full rounded-lg shadow-md border border-gray-200"
-    style={{ height: '760px' }}
+    style={{ height: '1040px' }}
     loading="lazy"
   />
 </div>
 <div className="text-sm text-gray-500 mt-2 text-center italic">
-  <strong>Live deployment:</strong> You play the blue corner; the trained DQN plays red. The bar chart on the right shows the Q-values the agent computed for each color choice on its last move — the green-highlighted bar is the action it actually took.
+  <strong>Live deployment:</strong> You start in the bottom-right corner and the AI starts in the top left. There are four levels: Easy (the DQN in this article), Medium (the default, learned from recorded games people played), Hard (always takes the most tiles) and Expert (a network that taught itself by self-play and looks four moves ahead). You can also play a friend through a link, or watch games on the Live page.
 </div>
 
 <Figure src="../rl-filler/imessage.png" alt="System Architecture Diagram" caption={<>46 wins in Filler built brick by brick.</>} />
@@ -113,20 +113,20 @@ The target network $\theta^-$ is updated periodically to stabilize learning.
 
 ## The Challenge: Player Perspective Mismatch
 
-A critical architectural challenge emerged: the model trains as Player 1 (starting from top-left) but must play as Player 2 (starting from bottom-right) in the deployed game. I solved this by flipping the board horizontally and vertically before feeding it to the model, then using the action directly.
+A critical architectural challenge emerged: the model trains as Player 1 (starting from top-left) but had to play as Player 2 (starting from bottom-right) in the first version I deployed. I solved this by flipping the board horizontally and vertically before feeding it to the model, then using the action directly.
 
 <center>$$\mathbf{s}' = \text{flip}_{h}(\text{flip}_{w}(\mathbf{s}))$$</center>
 
 where $\text{flip}_{h}$ and $\text{flip}_{w}$ are horizontal and vertical flips, respectively. This transforms the bottom-right corner to top-left, allowing the model to see the board from its training perspective.
 
-The transformation is applied before inference:
+The transformation was applied before inference:
 ```python
 def flip_board_for_p2(board):
     """Transform board so P2 perspective becomes P1 perspective"""
     return np.flip(np.flip(board, axis=0), axis=1)
 ```
 
-This elegant solution avoids retraining and maintains the model's learned strategies.
+This avoided retraining and kept the model's learned strategies. I have since swapped the corners. You now start bottom-right and the AI plays from the top left, where it trained, so the flip is gone.
 
 ## Real-Time Inference: Q-Value Extraction
 
@@ -139,7 +139,7 @@ with torch.no_grad():
     q_values = model.policy.q_net(obs_tensor).cpu().numpy()[0]
 ```
 
-This gives us the vector $\mathbf{q} = [Q(\mathbf{s}, 0), Q(\mathbf{s}, 1), \ldots, Q(\mathbf{s}, C-1)]$, which we visualize in the frontend.
+This gives us the vector $\mathbf{q} = [Q(\mathbf{s}, 0), Q(\mathbf{s}, 1), \ldots, Q(\mathbf{s}, C-1)]$, which we visualize in the frontend. The live server now runs the exported model with ONNX Runtime and reads the same values from its output.
 
 **Invalid Action Filtering**: The raw Q-values may suggest invalid actions (current color or opponent's last move). I filter the action space:
 
@@ -149,27 +149,27 @@ Then select: $a^* = \arg\max_{a \in \mathcal{A}_{valid}} Q(\mathbf{s}, a)$
 
 This ensures the AI never makes illegal moves while still leveraging its learned value estimates.
 
-<Figure src="../rl-filler/q-value.png" alt="Q-Value Visualization in Frontend" caption={<><strong>Q-Value Transparency:</strong> The frontend displays Q-values for all actions, showing the AI's evaluation of each color choice. The chosen action (highlighted in green) typically has the highest Q-value among valid options.</>} />
+<Figure src="../rl-filler/q-value.png" alt="Q-Value Visualization in Frontend" caption={<><strong>Q-Value Transparency:</strong> On Easy, the frontend shows the DQN's Q-value for every color it was allowed to pick. The solid bar is the one it played, the highest of them.</>} />
 
 ## Web Interface: Real-Time Decision Visualization
 
 The frontend (React) provides an immersive experience with several key features:
 
-**Territory Visualization**: Each cell displays its owner via colored borders:
-- Blue border: Player 1 territory
-- Red border: Player 2 (AI) territory
-
-The visualization uses CSS `::after` pseudo-elements with subtle animations to indicate ownership without cluttering the board.
+**Territory Visualization**: A white line marks the edge of each territory, and the two corners are labelled "You" and "AI". Colors on the board are the tiles' own colors, not one color per player. The board is drawn in SVG, and new tiles ripple out from your corner.
 
 **Q-Value Display**: For each AI move, the interface shows:
-- A bar chart of Q-values for all 6 colors
-- The chosen action highlighted
-- Invalid actions grayed out
-- Numerical Q-values for transparency
+- A bar for each of the 6 colors
+- The chosen color solid and the others faded
+- A dash for colors that weren't allowed
+- The score under each bar
+
+On Easy these scores are Q-values. The other levels score colors in their own way.
 
 This transparency is crucial for understanding and trusting the AI's decisions. Users can see, for example, that the AI might prefer color 3 (Q-value: 12.4) over color 1 (Q-value: 8.2), providing insight into its strategic reasoning.
 
-**Move History**: A collapsible log maintains a complete record of all AI decisions, allowing users to analyze patterns in the AI's play over the course of a game.
+**Move History**: A row of colored squares under the bars lists the AI's turns. Tap one to see how it scored that turn. Games are also saved under History, where you can replay them move by move.
+
+**Playing a Friend**: Send someone the link and the first to open it plays you. Anyone after that watches, and you can list the game on the Live page.
 
 <VideoPlayer
   id="floodit-gameplay"
@@ -210,16 +210,15 @@ The API (`api.py`) uses FastAPI with WebSocket support for real-time communicati
 
 The WebSocket protocol enables low-latency updates, with the entire game loop (player move → AI inference → state update) completing in milliseconds.
 
-<Figure src="../rl-filler/screenshot.png" alt="Frontend Interface Screenshot" caption={<><strong>User Interface:</strong> The polished dark-mode interface with territory visualization, Q-value displays, and collapsible AI move history.</>} />
+<Figure src="../rl-filler/screenshot.png" alt="Frontend Interface Screenshot" caption={<><strong>User Interface:</strong> A game on Easy, with the board, the color picker, the four levels and the AI's scores for its last move.</>} />
 
 ### Frontend Design
 
-The React frontend follows a minimalistic dark-mode design philosophy:
+The React frontend follows a minimalistic design, in light and dark:
 
-- **Responsive Layout**: Uses CSS `clamp()` for fluid typography and spacing
-- **Smooth Interactions**: All transitions use cubic-bezier easing functions
-- **Custom Scrollbars**: Styled scrollbars for the AI log panel
-- **Territory Animations**: Subtle pulse animations for territory indicators
+- **Responsive Layout**: Two columns on wide screens, one on narrow ones
+- **Smooth Interactions**: Tiles ripple as you take them and the scores roll over
+- **Sound**: Short sounds for moves and results, with a mute button
 
 The design prioritizes clarity and user experience, with every visual element serving a purpose.
 
@@ -257,7 +256,7 @@ where $T$ is the episode length. The discount factor $\gamma = 0.99$ ensures the
 
 Several directions could improve the system:
 
-**Self-Play Training**: Training the AI against itself (rather than a random opponent) could lead to stronger play through iterative improvement, similar to AlphaZero.<AutoNumberedSidenote>Algorithm reference: <a href="https://arxiv.org/abs/1712.01815">"Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm"</a> by Silver et al. (2017).</AutoNumberedSidenote>
+**Self-Play Training**: This is done now. The Expert level is a network trained by playing against itself, similar to AlphaZero, and it rates far above the DQN in this article.<AutoNumberedSidenote>Algorithm reference: <a href="https://arxiv.org/abs/1712.01815">"Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm"</a> by Silver et al. (2017).</AutoNumberedSidenote>
 
 **Longer Training**: Increasing timesteps to $10^6$ or more could improve performance, though diminishing returns are expected.
 

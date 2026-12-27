@@ -444,7 +444,7 @@
     ],
     "description": [
       "Flood-It is a two-player game where you capture territory by picking colours. I trained a DQN agent to play it on an 8×7 board with six colours, and it won 46 games in a row against a random opponent.",
-      "You can play it in the browser and see how it scored each colour before it moved. The agent only ever trained from the top-left corner but plays you from the bottom-right, so the server flips the board before asking it for a move. That saved training it again."
+      "You can play it in the browser on the Easy level and see how it scored each colour before it moved. The agent only ever trained from the top-left corner. At first it played you from the bottom-right, so the server flipped the board before asking it for a move. That saved training it again. Now you start bottom-right and it plays from the top left, so the flip is gone."
     ],
     "cover": "/project-media/cover-floodit.mp4",
     "images": [
