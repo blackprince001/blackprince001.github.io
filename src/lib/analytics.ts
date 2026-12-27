@@ -1,6 +1,7 @@
+import { watchActivities } from "./activities";
 import { createOrrery } from "./orrery-sdk.js";
 
-// Page views, clicks and posts read, seen at orrery.pkab.work. The key can only add events, so it is safe in the page.
+// Page views, clicks, posts read and what people do in them, seen at orrery.pkab.work. The key can only add events, so it is safe in the page.
 // Local and preview builds send nothing, and the SDK needs HTTPS.
 if (location.origin === "https://pkab.work") {
   const orrery = createOrrery({
@@ -25,6 +26,9 @@ if (location.origin === "https://pkab.work") {
   addEventListener("pageshow", (event) => {
     if (event.persisted) count();
   });
+
+  // Named activities: figures used, quizzes answered, videos watched and so on.
+  watchActivities((kind, properties) => void orrery.capture(kind, { properties }));
 
   // A post is read when its end has been on screen, after at least a quarter of the time
   // its words take at 200 a minute. Scrolling straight to the bottom isn't reading.

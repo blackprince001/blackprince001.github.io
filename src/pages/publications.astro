@@ -18,7 +18,7 @@ const entries = [...publications].sort((a, b) => b.year - a.year);
       {entries.map((entry) => (
         <article class="publication-entry" data-orrery-area={entry.title}>
           {entry.preview && (
-            <a class="publication-preview" href={entry.pdf ?? entry.link} target="_blank" rel="noreferrer" aria-label={`Read ${entry.title}`} data-orrery="First page">
+            <a class="publication-preview" data-activity="paper_opened" data-activity-name={entry.title} href={entry.pdf ?? entry.link} target="_blank" rel="noreferrer" aria-label={`Read ${entry.title}`} data-orrery="First page">
               <img src={entry.preview} alt={`First page of ${entry.title}`} loading="lazy" decoding="async" width="600" height="800" />
             </a>
           )}
@@ -32,8 +32,8 @@ const entries = [...publications].sort((a, b) => b.year - a.year);
             <p>{entry.authors.join(", ")}</p>
             {entry.abstract && <p>{entry.abstract}</p>}
             <div class="publication-links">
-              {entry.pdf && <a class="text-link" href={entry.pdf} target="_blank" rel="noreferrer"><span>Read PDF</span><ArrowRightIcon /></a>}
-              {!entry.link.startsWith("https://arxiv.org/abs/") && <a class="text-link" href={entry.link} target="_blank" rel="noreferrer"><span>Source</span><ArrowRightIcon /></a>}
+              {entry.pdf && <a class="text-link" data-activity="paper_opened" data-activity-name={entry.title} href={entry.pdf} target="_blank" rel="noreferrer"><span>Read PDF</span><ArrowRightIcon /></a>}
+              {!entry.link.startsWith("https://arxiv.org/abs/") && <a class="text-link" data-activity="paper_opened" data-activity-name={entry.title} href={entry.link} target="_blank" rel="noreferrer"><span>Source</span><ArrowRightIcon /></a>}
             </div>
           </div>
         </article>
