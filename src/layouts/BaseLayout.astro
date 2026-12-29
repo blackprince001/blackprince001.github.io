@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/ibm-plex-sans/standard.css";
 import "@fontsource-variable/ibm-plex-sans/standard-italic.css";
+import plexSans from "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-standard-normal.woff2?url";
 import "../styles/global.css";
 import { ProgressiveBlur } from "../components/ui/skiper-ui/skiper41";
 import BookNav from "../components/astro/BookNav.astro";
@@ -65,8 +66,9 @@ const nav = [
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="blackprince — Writing" href="/rss.xml" />
+    <link rel="preload" href={plexSans} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/MallosSerif-Variable.woff2" as="font" type="font/woff2" crossorigin />
-    {pageType === "article" && <link rel="preload" href="/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin />}
+    {pageType === "article" && <link rel="preload" href="/fonts/ZedMono-Regular.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content="blackprince" />
     <meta property="og:title" content={title} />

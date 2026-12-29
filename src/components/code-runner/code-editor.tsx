@@ -43,9 +43,9 @@ export function CodeEditor({
       textareaClassName="code-editor__textarea"
       style={{
         fontFamily:
-          'IBM Plex Mono, Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace',
+          '"Zed Mono", Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace',
         minHeight: "20rem",
-        fontSize: "13px",
+        fontSize: "14px",
         lineHeight: "1.7",
       }}
     />

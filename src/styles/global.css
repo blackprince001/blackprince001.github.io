@@ -1,17 +1,17 @@
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: "Zed Mono";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  src: url("/fonts/ZedMono-Regular.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "IBM Plex Mono";
+  font-family: "Zed Mono";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/IBMPlexMono-Bold.woff2") format("woff2");
+  src: url("/fonts/ZedMono-Bold.woff2") format("woff2");
 }
 
 :root {
@@ -50,16 +50,16 @@
   --heading-weight-4: 550;
   --heading-weight-5: 500;
   --heading-weight-6: 450;
-  --sans: "Mallos Serif", Georgia, serif;
+  --sans: "IBM Plex Sans Variable", system-ui, sans-serif;
   --heading-sans: "Mallos Serif", Georgia, serif;
-  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --mono: "Zed Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   /* Dates, tags, and short labels. */
   --label-font: "IBM Plex Sans Variable", system-ui, sans-serif;
   --label-size: 0.8125rem;
   --action-size: 0.875rem;
 }
 
-/* Mallos Serif: all text except code, dates, tags, and labels */
+/* Mallos Serif: headings and titles. Everything else is Plex, and code is Zed Mono. */
 @font-face { font-family: "Mallos Serif"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/MallosSerif-Variable.woff2") format("woff2"); }
 @font-face { font-family: "Mallos Serif"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("/fonts/MallosSerif-Italic-Variable.woff2") format("woff2"); }
 @media (prefers-color-scheme: dark) {
@@ -414,7 +414,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .book-entry h3 { margin: 0.35rem 0; font-size: var(--list-title-size); font-weight: var(--heading-weight-3); line-height: 1.4; }
 
 .article-shell {
-  --container: 40rem;
+  --container: 42rem;
   width: min(var(--container), 100%);
   margin: 0 auto;
   padding: clamp(4rem, 9vw, 7rem) 0 4.5rem;
@@ -431,10 +431,8 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .article-header h1 { max-width: var(--container); margin: 0; font-size: var(--heading-1); font-weight: var(--heading-weight-1); letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; }
 
 /* Posts read a touch larger than the rest of the site. Small headings move with the text. */
-.article-body { --body-size: 1.0625rem; --body-line-height: 1.45; --heading-3: clamp(1.15rem, 1.6vw, 1.22rem); --heading-4: var(--body-size); }
+.article-body { --body-size: 1.0625rem; --body-line-height: 1.6; --heading-3: clamp(1.15rem, 1.6vw, 1.22rem); --heading-4: var(--body-size); }
 .article-body { position: relative; counter-reset: article-sidenote; color: var(--ink); font-size: var(--body-size); line-height: var(--body-line-height); }
-/* Mallos is set wide, so running text is pulled in slightly. */
-.article-body :is(p, li) { letter-spacing: -0.01em; }
 .article-body > :first-child { margin-top: 0; }
 .article-body p, .article-body ul, .article-body ol { margin: 1.25em 0; }
 .article-body h2 { margin: 4rem 0 1.25rem; font-size: var(--heading-2); font-weight: var(--heading-weight-2); letter-spacing: -0.025em; line-height: 1.22; scroll-margin-top: 2rem; }
@@ -443,7 +441,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .article-body li { margin: 0.55rem 0; padding-left: 0.3rem; }
 .article-body a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .article-body blockquote { margin: 2.5rem 0; padding-left: 1.25rem; color: var(--muted); font-style: italic; }
-.article-body code { border-radius: 0.2rem; padding: 0.12em 0.28em; background: var(--surface); font-family: var(--mono); font-size: 0.86em; }
+.article-body code { border-radius: 0.2rem; padding: 0.12em 0.28em; background: var(--surface); font-family: var(--mono); font-size: 0.94em; }
 .article-body pre { overflow-x: auto; margin: 2rem 0; border-radius: 0.5rem; padding: 1.25rem; background: var(--code-bg); color: var(--code-fg); font-size: var(--caption-size); line-height: 1.6; }
 .article-body :not(pre) > code { overflow-wrap: anywhere; }
 /* A long equation in a sentence scrolls on its own. */
@@ -894,8 +892,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
    client script in ArticleLayout; without JS the list stays open (all visible). */
 .footnotes--collapsed li:nth-child(n+4) { display: none; }
 
-/* Links and buttons that take you somewhere or do something: Plex, slightly
-   smaller than body text because its lowercase letters are taller. */
+/* Links and buttons that take you somewhere or do something: slightly smaller than body text. */
 .text-link, .section-heading .text-link, .project-links .text-link, .article-back, .page-home-link, .site-nav a,
 .project-lightbox__close, .article-figure__dialog-close, .article-suggestion a {
   font-family: var(--label-font);
