@@ -1,6 +1,79 @@
 ---
-interface Props { title: string; link: string; summary: string }
-const { title, link, summary } = Astro.props;
+import { Image, type ImageMetadata } from "astro:assets";
+
+/** A link that shows a short card about where it goes on hover or keyboard focus. */
+interface Props {
+  title: string;
+  link: string;
+  summary: string;
+  image?: string;
+  alt?: string;
+}
+
+const { title, link, summary, image, alt = "" } = Astro.props;
+const assets = import.meta.glob<{ default: ImageMetadata }>("../../assets/article/**/*.{avif,jpeg,jpg,png,webp}", { eager: true });
+const picture = image ? assets[`../../assets/article/${image.replace(/^(\.\.)?\/+/, "")}`]?.default : undefined;
+if (image && !picture) throw new Error(`Preview image "${image}" is not available in src/assets/article.`);
+
+const id = `preview-${crypto.randomUUID()}`;
+const source = link.startsWith("http") ? new URL(link).hostname.replace(/^www\./, "") : undefined;
 ---
 
-<a class="article-preview-link" href={link} title={summary} aria-label={`${title}. ${summary}`}>{title}</a>
+<a class="article-preview-link" href={link} aria-describedby={id}>{title}</a><span class="article-preview-card" id={id} popover="manual">{picture && <Image src={picture} alt={alt} width={640} loading="lazy" />}<span class="article-preview-card__text">{summary}</span>{source && <span class="article-preview-card__source">{source}</span>}</span>
+
+<script>
+  let closeOpen = () => {};
+  let onScroll = () => {};
+
+  document.querySelectorAll<HTMLAnchorElement>(".article-preview-link").forEach((link) => {
+    const card = document.getElementById(link.getAttribute("aria-describedby") ?? "");
+    if (!card?.showPopover) return;
+    let timer = 0;
+
+    const close = () => {
+      clearTimeout(timer);
+      if (card.matches(":popover-open")) card.hidePopover();
+    };
+    const place = (x?: number, y?: number) => {
+      // A link can wrap over two lines, so sit next to the line being pointed at.
+      const lines = [...link.getClientRects()];
+      const line = lines.find((r) => y !== undefined && y >= r.top && y <= r.bottom) ?? lines[0];
+      const { offsetWidth: width, offsetHeight: height } = card;
+      const below = line.bottom + 8;
+      const top = below + height > innerHeight - 8 && line.top - height - 8 >= 8 ? line.top - height - 8 : below;
+      const middle = x ?? line.left + line.width / 2;
+      card.style.top = `${top}px`;
+      card.style.left = `${Math.max(12, Math.min(middle - width / 2, document.documentElement.clientWidth - width - 12))}px`;
+    };
+    const open = (x?: number, y?: number) => {
+      clearTimeout(timer);
+      if (card.matches(":popover-open")) return;
+      closeOpen();
+      closeOpen = close;
+      // Tabbing to a link can scroll the page, so the card follows it there.
+      onScroll = () => (link.matches(":focus-visible") ? place() : close());
+      card.showPopover();
+      place(x, y);
+    };
+    const later = (action: () => void, wait: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(action, wait);
+    };
+
+    link.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && later(() => open(e.clientX, e.clientY), 150));
+    link.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && later(close, 200));
+    card.addEventListener("pointerenter", () => clearTimeout(timer));
+    card.addEventListener("pointerleave", () => later(close, 200));
+    link.addEventListener("focus", () => link.matches(":focus-visible") && open());
+    link.addEventListener("blur", close);
+    link.addEventListener("click", (e) => {
+      if (link.getAttribute("href") !== "#") return;
+      e.preventDefault();
+      open();
+    });
+  });
+
+  addEventListener("keydown", (e) => e.key === "Escape" && closeOpen());
+  addEventListener("scroll", () => onScroll(), { passive: true });
+  addEventListener("pointerdown", (e) => !(e.target as Element).closest?.(".article-preview-link, .article-preview-card") && closeOpen());
+</script>
