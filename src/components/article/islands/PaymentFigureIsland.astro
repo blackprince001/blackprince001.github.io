@@ -1,0 +1,15 @@
+---
+import { PaymentFigure, type PaymentFigureName } from "./payments/PaymentFigure";
+
+interface Props {
+  figure: PaymentFigureName;
+  label: string;
+}
+
+const { figure, label } = Astro.props;
+---
+
+<section class="interactive-island" aria-label={label}>
+  <PaymentFigure figure={figure} client:only="react" />
+  <noscript>Enable JavaScript to use this interactive chart.</noscript>
+</section>

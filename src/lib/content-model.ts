@@ -67,12 +67,13 @@ export const cvSchema = z.object({
   conferences: z.array(z.string()),
 });
 
-/** Posts are file names from src/content, in reading order. */
+/** Posts are file names from src/content, in reading order. An unfinished series can list posts that aren't out yet. */
 export const seriesSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
   posts: z.array(z.string()).min(2),
+  unfinished: z.boolean().default(false),
 });
 
 export type Project = z.infer<typeof projectSchema>;
