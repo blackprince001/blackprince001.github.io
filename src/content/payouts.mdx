@@ -62,17 +62,17 @@ The wait between attempts gets longer each time, and if the network tells us how
 
 ## Why we don't try another network
 
-If one network isn't answering, the obvious thing is to try a different one. Plenty of systems work like that, and the first version of our payouts did too. A request could carry a list of networks to go through in order.
+If one network isn't answering, the obvious thing is to try a different one. Plenty of systems work like that.
 
 The trouble is that two networks can't see each other's payouts. Everything in the last section depends on the network recognising our reference, and a second network has never heard of it. If both of them are able to pay the person, both will.
 
-In our case it goes wrong in a different way. A mobile money number belongs to one network, and our connection to another one can't pay it. This is what happens then.
+In our case it goes wrong in a different way. A mobile money number belongs to one network, and our connection to another one can't pay it. This is what would happen if we tried.
 
 <PaymentFigure figure="networks" label="A payout whose reply is lost, sent to a second network or sent again to the first" />
 
-The second network refuses, which is a clear answer to a question that we shouldn't have asked. We reach the end of the list, decide that the payout has failed, and give the shop its money back. The first network had paid all along, and only its reply was lost.
+The second network refuses, which is a clear answer to a question that we shouldn't have asked. With no other network left to try, we'd decide that the payout has failed and give the shop its money back. The first network had paid all along, and only its reply was lost.
 
-So now a payout has one network from start to finish. The shop has to name it as well. We don't fall back to a default when it's missing, because a payout sent to the wrong network by mistake looks just like an ordinary refusal, and nobody would think to look into it.
+So a payout has one network from start to finish. The shop has to name it as well. We don't fall back to a default when it's missing, because a payout sent to the wrong network by mistake looks just like an ordinary refusal, and nobody would think to look into it.
 
 ## When we stop trying
 
