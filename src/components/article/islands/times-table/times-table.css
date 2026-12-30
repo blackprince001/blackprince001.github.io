@@ -31,7 +31,7 @@
 .tt-row { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 2px; }
 .tt-head, .tt-cell {
   display: grid; place-items: center; aspect-ratio: 1;
-  font-family: var(--label-font); font-size: clamp(0.6875rem, 2.6vw, 0.875rem); font-variant-numeric: tabular-nums;
+  font-family: var(--label-font); font-size: clamp(0.6875rem, 2.6vw, var(--figure-size)); font-variant-numeric: tabular-nums;
 }
 .tt-head { color: var(--muted); }
 .tt-head[data-on="true"] { color: var(--ink); font-weight: 600; }
@@ -63,24 +63,24 @@
   .tt .tt-answer:empty { position: absolute; }
   .article-body > .interactive-island:has(.tt, .tt-small) { margin-block: 2.25rem; }
 }
-.tt-message { font-size: 1.125rem !important; line-height: 1.5 !important; text-wrap: pretty; }
+.tt-message { font-size: var(--figure-size) !important; line-height: 1.5 !important; text-wrap: pretty; }
 .tt-questions { display: grid; gap: 0.9rem; }
 .tt-own { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); }
 .tt-own input { width: 3.5rem; min-height: 2.75rem; border: 0; border-radius: var(--control-radius); padding: 0; appearance: textfield; background: var(--control); color: var(--ink); font: 500 var(--caption-size)/1 var(--label-font); text-align: center; font-variant-numeric: tabular-nums; }
 .tt-own input::-webkit-inner-spin-button, .tt-own input::-webkit-outer-spin-button { margin: 0; appearance: none; }
 .tt-own input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.tt-answer { min-height: 1.6em; font-size: 1.0625rem !important; font-variant-numeric: tabular-nums; }
+.tt-answer { min-height: 1.6em; font-size: var(--figure-size) !important; font-variant-numeric: tabular-nums; }
 
 /* Small figures: one drawing and one control. */
 .tt-small { display: grid; gap: 1.25rem; max-width: 38rem; margin-inline: auto; }
 .tt-small--table { max-width: 30rem; gap: 0.75rem; }
-.tt-small .tt-rule { font-size: 1.125rem; text-wrap: balance; text-align: center; font-variant-numeric: tabular-nums; }
-.tt-small .tt-score { margin-top: 0.75rem !important; font-size: 1rem; text-align: center; font-variant-numeric: tabular-nums; }
+.tt-small .tt-rule { font-size: var(--figure-size); text-wrap: balance; text-align: center; font-variant-numeric: tabular-nums; }
+.tt-small .tt-score { margin-top: 0.75rem !important; font-size: var(--figure-size); text-align: center; font-variant-numeric: tabular-nums; }
 .tt-small .tt-detail { margin-top: 0 !important; }
 .tt-small .tt-actions--centre { justify-content: center; }
 /* Keeps the height it's given, so nothing jumps when the drawing is refitted to the screen. */
 .tt-svg { display: block; width: 100%; overflow: visible; }
-.tt-t { font-family: var(--label-font); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tt-t { font-family: var(--label-font); font-size: var(--figure-size); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tt-t--guess { fill: var(--guess-text); }
 .tt-t--answer { fill: var(--ink); }
 .tt-t--miss { fill: var(--miss-text); }
@@ -131,7 +131,7 @@
 .tt-node {
   position: absolute; display: grid; place-items: center; box-sizing: border-box; width: 3.25rem; height: 3.25rem; padding: 0;
   transform: translate(-50%, -50%); border: 4px solid var(--soft); border-radius: 50%;
-  background: var(--page); color: var(--ink); font: 600 1.0625rem/1 var(--label-font);
+  background: var(--page); color: var(--ink); font: 600 var(--figure-size)/1 var(--label-font);
 }
 .tt-node--neuron { width: 4.25rem; height: 4.25rem; border: 5px solid var(--guess); color: var(--guess-text); }
 button.tt-node { cursor: pointer; }
@@ -147,17 +147,17 @@ button.tt-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 
 .tt-pattern { width: 100%; height: 100%; }
 .tt-pattern rect { fill: color-mix(in srgb, var(--guess) calc(var(--strength) * 100%), var(--page)); }
 .tt-wire-label { position: absolute; transform: translate(-50%, -50%); border-radius: 0.25rem; padding: 0.15rem 0.35rem; background: var(--page); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
-.tt-verdict { position: absolute; display: grid; gap: 0.15rem; transform: translateY(-50%); font-size: 0.875rem; white-space: nowrap; }
+.tt-verdict { position: absolute; display: grid; gap: 0.15rem; transform: translateY(-50%); font-size: var(--figure-size); white-space: nowrap; }
 .tt-swap { display: grid; align-content: center; min-height: 6.5rem; }
 .tt-unseen { position: absolute; transform: translateY(-50%); color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
 .tt-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-.tt-ask { display: grid; gap: 0.2rem; border: 0; border-radius: 1rem; padding: 0.95rem 1.1rem; background: var(--control); color: var(--ink); font: 500 0.875rem/1.4 var(--label-font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
-.tt-ask b { font-size: 1.0625rem; font-weight: 600; }
+.tt-ask { display: grid; gap: 0.2rem; border: 0; border-radius: 1rem; padding: 0.95rem 1.1rem; background: var(--control); color: var(--ink); font: 500 var(--figure-size)/1.4 var(--label-font); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.tt-ask b { font-size: var(--figure-size); font-weight: 600; }
 .tt-ask:hover { background: var(--control-hover); }
 .tt-ask:active { transform: scale(0.98); }
 .tt-ask[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); }
 .tt-ask:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.tt-message--short { min-height: 3em; font-size: 1.0625rem !important; }
+.tt-message--short { min-height: 3em; font-size: var(--figure-size) !important; }
 .tt-actions--slot { min-height: 2.75rem; }
 
 /* The table as a surface. */
@@ -179,6 +179,7 @@ button.tt-node:focus-visible { outline: 3px solid var(--focus); outline-offset: 
 /* On a phone the table sits right under the neurons, so a tap shows its effect. */
 @media (max-width: 52rem) {
   .tt--network { gap: 1.25rem; }
+  .tt-start { font-size: 0.75rem; }
   .tt--network .tt-panel { display: contents; }
   .tt--network .tt-table { order: 1; }
   .tt--network .tt-actions, .tt--network .tt-message { order: 2; }

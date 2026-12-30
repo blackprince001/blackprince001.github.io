@@ -100,7 +100,7 @@ function stackChart(el, cfg) {
     const x = (t) => ml + (t / c.H) * (W - ml - mr);
     let y = 0, s = "";
     for (const p of c.panels) {
-      if (p.title) { s += `<text x="${ml}" y="${y + 15}" font-size="13.5" style="fill:var(--fg)">${esc(p.title)}</text>`; y += 24; }
+      if (p.title) { s += `<text x="${ml}" y="${y + 15}" font-size="13.16" style="fill:var(--fg)">${esc(p.title)}</text>`; y += 24; }
       const top = y;
       if (p.kind === "ticks") {
         const rowH = 18;

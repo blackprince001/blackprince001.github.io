@@ -23,7 +23,7 @@ main:has(.playground) > .page-home-link { position: static; }
 .lab-bar .control-tray button { display: inline-flex; align-items: center; gap: 0.45rem; }
 .lab-bend { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .lab-count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-.lab-count b, .lab-score b { margin-right: 0.15rem; color: var(--ink); font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; }
+.lab-count b, .lab-score b { margin-right: 0.15rem; color: var(--ink); font-size: var(--figure-size); font-weight: 650; }
 /* Each stepper sits over its own layer, so this has to agree with how NetworkDiagram spaces its columns. */
 .lab-heads { position: relative; height: 2.75rem; }
 .lab-head { position: absolute; left: calc(var(--first) / 2 + (100% - (var(--first) + var(--last)) / 2) * var(--at)); transform: translateX(-50%); }
@@ -34,15 +34,15 @@ main:has(.playground) > .page-home-link { position: static; }
 
 .lab-side { display: grid; gap: 2.25rem; padding-top: 1.5rem; }
 /* Three lines, so the table stays put as the message changes. */
-.lab .lab-message { min-height: 4.5em; font-size: 1.1875rem; text-wrap: pretty; }
+.lab .lab-message { min-height: 4.5em; font-size: var(--figure-size); text-wrap: pretty; }
 .lab-table { display: grid; gap: 1rem; }
 .lab-table__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .lab-score { color: var(--muted); font-variant-numeric: tabular-nums; }
 .lab-table .tt-legend { margin-top: 0; }
 .lab-sum { display: grid; justify-items: start; gap: 1rem; }
-.lab-sum p { font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
-.lab-side .neuron-card { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; font-size: 1rem; }
-.lab-side .neuron-card__title { font-size: 1.1875rem; }
+.lab-sum p { font-size: var(--figure-size); font-variant-numeric: tabular-nums; }
+.lab-side .neuron-card { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; font-size: var(--figure-size); }
+.lab-side .neuron-card__title { font-size: var(--figure-size); }
 .lab-side .neuron-card__sum { gap: 0.6rem; }
 .lab-side .neuron-card__bend { justify-items: start; }
 .lab-side .neuron-card__bend svg { width: 15rem; height: auto; }
@@ -50,15 +50,15 @@ main:has(.playground) > .page-home-link { position: static; }
 
 /* How far each network got towards 400. */
 .lab-attempts { grid-column: 1 / -1; width: min(100%, 72rem); }
-.lab-attempts h2 { margin: 0 0 2rem; font: 600 1.1875rem/1.4 var(--label-font); }
+.lab-attempts h2 { margin: 0 0 2rem; font: 600 var(--figure-size)/1.4 var(--label-font); }
 .lab-attempts ul { display: grid; gap: 1.75rem; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
 .lab-attempts li { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 3rem; align-items: center; gap: 2rem; }
 .lab-attempt__name { display: grid; gap: 0.25rem; color: var(--muted); }
-.lab-attempt__name b { color: var(--ink); font-size: 1rem; }
+.lab-attempt__name b { color: var(--ink); font-size: var(--figure-size); }
 .lab-attempt__bar { height: 0.75rem; overflow: hidden; border-radius: 999px; background: var(--control); }
 .lab-attempt__bar span { display: block; height: 100%; border-radius: inherit; background: var(--guess); }
 .lab-attempt__bar[data-real="true"] span { background: var(--ink); }
-.lab-attempt__far { font-size: 1.25rem; }
+.lab-attempt__far { font-size: var(--figure-size); }
 
 @media (max-width: 68rem) {
   .lab { grid-template-columns: minmax(0, 1fr); gap: 3.5rem; }

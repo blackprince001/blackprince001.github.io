@@ -4,6 +4,11 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { Billboard, Text } from "@react-three/drei";
 
+/* The 3D text can't read woff2, so it has its own small copy of Zed Mono. */
+const LABEL_FONT = "/fonts/ZedMono-Labels.woff";
+/* The same for every frame, so labels stay near the size of the text around them. */
+const LABEL_SIZE = 0.17;
+
 export interface FrameAxesProps {
   rotationMatrix?: number[][] | null;
   position?: [number, number, number];
@@ -68,11 +73,11 @@ export function FrameAxes({
         {showLabels && (
           <Billboard position={[axisLength * scale + 0.2, 0, 0]}>
             <Text
-              fontSize={0.18 * scale}
+              fontSize={LABEL_SIZE}
               color={colors.x}
               anchorX="center"
               anchorY="middle"
-              fontWeight="bold"
+              font={LABEL_FONT}
             >
               X
             </Text>
@@ -96,11 +101,11 @@ export function FrameAxes({
         {showLabels && (
           <Billboard position={[0, axisLength * scale + 0.2, 0]}>
             <Text
-              fontSize={0.18 * scale}
+              fontSize={LABEL_SIZE}
               color={colors.y}
               anchorX="center"
               anchorY="middle"
-              fontWeight="bold"
+              font={LABEL_FONT}
             >
               Y
             </Text>
@@ -124,11 +129,11 @@ export function FrameAxes({
         {showLabels && (
           <Billboard position={[0, 0, axisLength * scale + 0.2]}>
             <Text
-              fontSize={0.18 * scale}
+              fontSize={LABEL_SIZE}
               color={colors.z}
               anchorX="center"
               anchorY="middle"
-              fontWeight="bold"
+              font={LABEL_FONT}
             >
               Z
             </Text>
@@ -146,12 +151,11 @@ export function FrameAxes({
       {label && (
         <Billboard position={[0, 0, -0.4 * scale]}>
           <Text
-            fontSize={0.22 * scale}
-            color="#ffffff"
+            font={LABEL_FONT}
+            fontSize={LABEL_SIZE}
+            color="#80807a"
             anchorX="center"
             anchorY="middle"
-            outlineWidth={0.02}
-            outlineColor="#000000"
           >
             {label}
           </Text>

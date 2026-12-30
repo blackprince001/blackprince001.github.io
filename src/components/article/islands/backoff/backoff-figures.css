@@ -20,7 +20,7 @@
 }
 
 .bk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
-.bk-title { margin-right: auto; font-weight: 600; font-size: 0.95rem; }
+.bk-title { margin-right: auto; font-weight: 600; font-size: var(--figure-size); }
 .bk-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .bk > .bk-chips { margin-top: 0.6rem; }
 /* Lines that can be shown or hidden, any number at once. */
@@ -46,16 +46,17 @@
 .bk-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .bk-chart text { font-family: var(--sans); }
 
-.bk-readout { min-height: 3.2em; margin-top: 0.75rem; color: var(--fg2); font-size: 0.875rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.bk-readout { min-height: 3.2em; margin-top: 0.75rem; color: var(--fg2); font-size: var(--figure-size); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .bk-readout b { color: var(--fg); font-weight: 600; }
 .bk-lead { margin-bottom: 0.2rem; }
 .bk-row { display: flex; align-items: baseline; gap: 0.5rem; }
 .bk-note { margin: 0.6rem 0 0 !important; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
-.bk-scenario { max-width: var(--container); color: var(--fg2); font-size: 0.875rem; }
+.bk-scenario { max-width: var(--container); color: var(--fg2); font-size: var(--figure-size); }
 
 .bk-tablewrap { overflow-x: auto; margin-top: 1rem; }
-.bk-table { display: table !important; width: 100% !important; max-width: none !important; margin: 0 !important; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.bk-table { display: table !important; width: 100% !important; max-width: none !important; margin: 0 !important; border-collapse: collapse; font-size: var(--figure-size); font-variant-numeric: tabular-nums; }
 .bk-table th, .bk-table td { padding: 0.55rem 0.75rem 0.55rem 0 !important; border-bottom: 1px solid var(--rule); background: none !important; text-align: left !important; vertical-align: middle; }
 .bk-table th { color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.bk-table td:first-child { white-space: nowrap; }
 .bk-table .num { padding-right: 0 !important; padding-left: 0.75rem !important; text-align: right !important; }
 .bk-table td .bk-sw { margin-right: 0.35rem; }

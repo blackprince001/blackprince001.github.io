@@ -14,6 +14,10 @@
   src: url("/fonts/ZedMono-Bold.woff2") format("woff2");
 }
 
+/* The same files for figures. In-between weights stay regular, so small labels never look heavy. */
+@font-face { font-family: "Zed Mono Figure"; font-style: normal; font-weight: 400 650; font-display: swap; src: url("/fonts/ZedMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Zed Mono Figure"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/ZedMono-Bold.woff2") format("woff2"); }
+
 :root {
   color-scheme: light dark;
   --page: #ffffff;
@@ -634,7 +638,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .control-stats > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
 .control-stat { display: grid; gap: 0.6rem; border-radius: 1rem; padding: 1rem 1.1rem; background: var(--control); color: var(--muted); }
 .control-stat__label { line-height: 1.35; }
-.control-stat b { margin-right: 0.15rem; color: var(--ink); font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; }
+.control-stat b { margin-right: 0.15rem; color: var(--ink); font-size: var(--figure-size); font-weight: 650; }
 .control-stat__bar { height: 0.35rem; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--soft) 35%, transparent); }
 .control-stat__bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; }
 
@@ -649,6 +653,17 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 }
 @media (prefers-reduced-motion: reduce) { .control-play__face, .control-switch, .control-switch::after { transition: none; } }
 
+/* Every figure on the site is set in Zed Mono, controls included, and never larger than the code
+   in the posts, which is 0.94 of the caption size. */
+:root { --figure-size: 0.8225rem; }
+.pay, .bk, .tt, .tt-small, .tt-full, .demo, .math-graph, .network, .neuron-card {
+  --figure-font: "Zed Mono Figure", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: var(--figure-font); --label-font: var(--figure-font); --heading-sans: var(--figure-font); --mono: var(--figure-font);
+  --body-size: var(--figure-size); --control-size: var(--figure-size); --caption-size: var(--figure-size); --heading-3: var(--figure-size); --heading-4: var(--figure-size);
+  font-family: var(--figure-font); font-size: var(--figure-size);
+}
+.demo .text-sm { font-size: inherit; }
+
 /* Open figures share the article width; controls sit beneath the visualization. */
 .demo { min-width: 0; color: var(--ink); font-size: var(--body-size); }
 .demo-shell { margin-block: 3rem; background: var(--page); }
@@ -657,7 +672,7 @@ a:hover > .link-arrow-icon, a:hover > .return-arrow-icon, a:hover > span > .link
 .demo .demo-toolbar h3 { margin: 0; font-size: var(--heading-3); line-height: 1.35; }
 .demo-control-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .demo-control-grid > * { min-width: 0; }
-.demo-control-grid select { width: 100%; font-size: var(--control-size); }
+.demo-control-grid select { width: 100%; font-family: inherit; font-size: var(--control-size); }
 .demo-slider__label { display: block; margin-bottom: 0.5rem; font-size: var(--control-size); }
 .demo-slider__track { position: relative; height: 2.5rem; overflow: hidden; border-radius: var(--control-radius); background: var(--control); }
 .demo-slider__track:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
