@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { mountBooks, mountBreaker, mountDone, mountLate, mountLease, mountNetworks, mountPlug, mountQueue, mountRace, mountRelay, mountShop, mountStages, mountTwice } from "./payment-figures.js";
+import { mountBooks, mountBreaker, mountDone, mountLate, mountLease, mountNetworks, mountPlug, mountQueue, mountRace, mountRelay, mountShop, mountTwice } from "./payment-figures.js";
+import { mountStages } from "./stages-figure.js";
 import "./payment-figures.css";
 
 const MOUNTS = { stages: mountStages, twice: mountTwice, queue: mountQueue, lease: mountLease, plug: mountPlug, race: mountRace, books: mountBooks, done: mountDone, networks: mountNetworks, breaker: mountBreaker, relay: mountRelay, late: mountLate, shop: mountShop } as const;
