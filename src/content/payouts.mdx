@@ -1,0 +1,153 @@
+---
+title: "Paying someone once"
+publishDate: "Dec 30, 2026 11:02"
+tag: "Computer Systems"
+description: "Following one payout to the person it's for, including when the network goes quiet, says two different things, or pays after we've given up."
+draft: false
+---
+
+In [the last post](/blog/ledger), a shop with GHS 198 asked us to pay out GHS 150. The ledger moved the money from the shop's account to a holding account next to it, and that's where we left it. This post follows that payout the rest of the way, to the person it's meant for.
+
+Paying out is harder to get right than collecting. When we collect, the customer has to type a PIN before any money moves, so a mistake on our side often ends with a prompt that nobody approves. Nobody approves a payout on the other end. The network does what we ask, and once the money is in someone's wallet we can't pull it back. If we ask twice and the network treats that as two payouts, we've paid twice.
+
+## When it's done
+
+The flow for a payout has three stages. It holds the money, waits for the network to say that it has paid, and then settles, which means that the ledger takes the money out of the holding account for good. Here is one where nothing goes wrong.
+
+<PaymentFigure figure="done" label="One payout, with the moment each side sees it as finished" />
+
+There are three solid bars because the payout finishes three times. The person has their money as soon as the network pays. Our books agree with that a little later, once the entry is saved. The shop hears about it last. Most of the time these are seconds apart and nobody notices, but each gap is a place where something can go wrong, and what we should do depends on which one we're in.
+
+For the shop, we only use the last one. A payout is in progress until the network has paid and the books show it, and then it's delivered. There are two other ways that it can end. It has failed if the money was never set aside, usually because there wasn't enough. It's refunded if we did set the money aside and then gave it back. We keep those two apart because a shop looking at its statement will see the money for a refunded payout go out and come back, and nothing at all for a failed one.
+
+Those three are final, and the update that ends a payout only works on one that's still going:
+
+```sql
+update payouts set status = :outcome
+where id = :payout and status in ('held', 'sending');
+```
+
+If this changes no rows, someone else has already ended the payout, and we don't tell the shop a second time.
+
+## What the network can say
+
+After we send a payout, the reply has to tell us one thing, which is what to do with the money we're holding. The networks have hundreds of error codes between them, and each connection we've written turns those into one of four answers.
+
+The network may have accepted it. We keep the reference it gives us, and wait to hear that the money has arrived. It may have refused, for example because the number isn't registered, and then we give the money back to the shop with the reason. The third answer is that nothing was sent, because the request was stopped before it could do anything. The network was turning requests away, or we never got as far as calling it. The money is certainly still ours, so we can try again.
+
+The fourth answer is that we don't know. A timeout is the obvious case, but it isn't the only one. If a network replies with a server error, we also count that as not knowing, because their system could have moved the money before it hit the error. If we treated either of those as a refusal, we could be giving back money that's already on its way.
+
+## When it doesn't answer
+
+A payout with no answer looks the same whether the request was lost on the way there or the reply was lost on the way back. In the first case nobody has been paid, and in the second somebody has. You can't fix this by adding another confirmation, because that one could get lost as well. It's a well-known problem in computer science called the <PreviewLink title="Two Generals' Problem" link="https://en.wikipedia.org/wiki/Two_Generals%27_Problem" summary="Two armies can only win if they attack together, and every messenger between them might be captured. It was proved in 1975 that no number of messages can make both generals sure. Jim Gray gave it this name in 1978." />, and it has been proved that no number of messages is enough.
+
+So we don't try to decide. The money stays on hold, nothing is written to the ledger, and we go back to the same network with the same payout. This is what we keep about it:
+
+```yaml
+payout: payout-311
+network: network-a
+reference: payout-311
+sends: 2
+result: unknown
+next_send: "14:07:30"
+```
+
+There's one of these for each payout, however many times we send it. The count goes up and is saved before the request leaves, so if a worker crashes in the middle of a call, the next one can see that a send was started and never finished. It treats that the same way as a timeout.
+
+The reference is what makes it safe to send again. We give the network our own reference with each payout, and most networks remember the ones they've seen. If the first request did arrive, the second one comes back as a duplicate, and we take that as good news, because it means they have the payout. This is the idempotency key from [the first post](/blog/pay-to-paid) again, except that this time we're the ones with the bad signal. If we made up a new reference for the second attempt, the network would see a new payout and pay it.
+
+Some networks don't promise that they'll recognise a repeat. For those we never send again after an unknown answer. All we can do is ask about the status of the first one, and keep asking.
+
+The wait between attempts gets longer each time, and if the network tells us how long to wait, we use that. There's one detail here that's easy to get wrong. Say the first send times out, and the second one is stopped before it leaves us. The latest thing we know is that nothing was sent, and it would be natural to act on that and give the money back. But it only tells us about the second send. We still don't know what happened to the first, so the payout stays unknown until the network itself tells us.
+
+## Why we don't try another network
+
+If one network isn't answering, the obvious thing is to try a different one. Plenty of systems work like that, and the first version of our payouts did too. A request could carry a list of networks to go through in order.
+
+The trouble is that two networks can't see each other's payouts. Everything in the last section depends on the network recognising our reference, and a second network has never heard of it. If both of them are able to pay the person, both will.
+
+In our case it goes wrong in a different way. A mobile money number belongs to one network, and our connection to another one can't pay it. This is what happens then.
+
+<PaymentFigure figure="networks" label="A payout whose reply is lost, sent to a second network or sent again to the first" />
+
+The second network refuses, which is a clear answer to a question that we shouldn't have asked. We reach the end of the list, decide that the payout has failed, and give the shop its money back. The first network had paid all along, and only its reply was lost.
+
+So now a payout has one network from start to finish. The shop has to name it as well. We don't fall back to a default when it's missing, because a payout sent to the wrong network by mistake looks just like an ordinary refusal, and nobody would think to look into it.
+
+## When we stop trying
+
+We can't keep sending forever. After enough attempts, or enough time, we stop, and what happens to the money depends on what we know.
+
+If every attempt was stopped before it left us, the network never had the payout. The money goes back to the shop, with the reason for the last one.
+
+If even one attempt might have arrived, we keep holding the money and open an issue for our operations team. We carry on asking the network for the status. A yes or a no at any point after that finishes the payout as usual, and closes the hold one way or the other. If a network that can look up references keeps saying that it has no record of ours, long after the last send, we accept that it never arrived.
+
+This means that a payout can stay in progress for much longer than anyone would like, with the shop's money held the whole time. We know that's annoying for the shop. Giving the money back would make them happier today, and some of the time we'd be giving back money that the network had already paid out.
+
+## What the shop hears
+
+While all of this is going on, the shop sees a payout that's in progress. It's tempting to say that it failed after a minute or two, so they aren't left waiting.
+
+Think about what the shop does next. Someone sees that the payout failed, and the person they owe is on the phone asking for their money, so they make a new payout. It has a new key and a new reference because it really is a new payout, and none of the checks so far will connect it to the first one. If the first one then goes through, the person has been paid twice. We never sent anything twice ourselves, and it's still our fault, because the shop acted on what we said.
+
+So we only say that a payout has failed or been refunded when that's what happened. Until then the shop can ask as often as it likes with the same key, and it gets the same payout back.
+
+When a payout does end without paying, the shop can try it again, and the new one can say which payout it's replacing. We check that the old one really is over, and that the network hasn't since told us that it paid. The database allows only one replacement for each payout, so if two people in the same office press the button, one of them is told that it's already been done.
+
+## Two answers at once
+
+As with collections, we can hear about a payout in two ways. The network can call us, or we can ask it. Both can arrive in the same second, and occasionally they disagree.
+
+Only one of them can win, and the hold settles which. Money on hold can be paid out or given back, and the ledger allows that decision once. If the yes gets there first, the no that follows is told that the hold has already been paid out. We keep the no on the payout's record in case somebody needs to look into it, but the payout stays delivered. Two copies of the same yes work the same way. The second one finds the decision already made and has nothing to do.
+
+## Paid, but not in our books
+
+Now look at the gap between the first two solid bars. The network has paid, and we still have to settle.
+
+I left something out of [the ledger post](/blog/ledger) that matters here. When we pay someone on a network, the money comes from an account that we keep with that network and fill up in advance. The ledger has an account for that money too, and settling a payout takes the GHS 150 off it. Suppose someone on our side tops up the account at the network and it isn't recorded in our books. The network has plenty of money and pays. Then the ledger goes to settle, sees that by its count there's only GHS 100 there, and refuses the entry.
+
+The rule in the ledger is right, and so is the network. If we marked the payout as failed, we'd be telling the shop something untrue and giving them back money that has left. If we left it in progress until the books were fixed, the shop would be waiting on a problem that has nothing to do with them.
+
+So we mark it as delivered, because the person has their money, and in the same transaction we open an issue that says the books are behind. The GHS 150 stays in the holding account, where the shop can't spend it. While the issue is open, we try to settle again every few minutes. Once somebody records the missing top-up, the next try goes through and the issue closes by itself.
+
+Nobody can close that issue by hand. The retries run for as long as it's open, so closing it would stop them, and the money would stay in the holding account with nothing left to remind us. We also look at the holding account before each try. If the money is no longer there, trying again can't work, so we stop and open a different issue for a person to find out where it went.
+
+## Paid after we gave the money back
+
+There's one case that gets past all of this. A network can answer with an error, tell us later that it has no record of the payout, and then pay it. We believed what it said, so by that time the shop has its GHS 150 back and the person has GHS 150 as well.
+
+We find out in one of two ways. We go on asking about some payouts even after they've been refunded, and one day the answer is yes. Otherwise it shows up when finance compares the network's statement with our books, and there's a payout on the statement that we have down as refunded.
+
+The shop asked for this person to be paid, and they were, so the refund is what has to be undone. We don't do that automatically. Someone on our team asks for it and gives a reason, and a second person has to approve it, with the database making sure that they aren't the same person. Then it runs as a flow of its own and takes the GHS 150 from the shop again.
+
+In the ledger post I said that a reversal is refused if it would take the account below zero, because nobody has decided that it should. Here two people have, so this is allowed to go below zero. Until enough money comes in to bring it back up, nothing else can go out of the account.
+
+We refuse to do it if the shop has already sent a replacement for that payout. In that case the person may really have been paid twice, and taking the money from the shop would only settle half of it, so finance has to work that one out with them.
+
+This is also the only time a payout changes after it's final. It goes from refunded to delivered, and the message to the shop says that an earlier refund was taken back, so their app doesn't announce it as a new payment.
+
+## When a network is down
+
+So far this has been about one payout. When a network has an outage, every payout to it gets the same treatment at once. Each one is sent, waits for a timeout, and is sent again later. That keeps our workers busy with calls that won't succeed, and it means that a network trying to get back on its feet is met by all of our retries. It also leaves us with a lot of payouts in the unknown state, which is the one we least want to be in.
+
+We use a circuit breaker for this. It's named after the switch in your house that cuts the power when something is wrong, and <PreviewLink title="Michael Nygard" link="https://martinfowler.com/bliki/CircuitBreaker.html" summary="Nygard made the circuit breaker popular in software with Release It!, his book from 2007 about keeping systems running in production. This is Martin Fowler's explanation of the pattern." /> made the idea popular in software. Every call to a network goes through the breaker, which keeps an eye on how the recent ones went. When too many have failed, it stops letting calls through.
+
+<PaymentFigure figure="breaker" label="Calls to a network before, during and after an outage" />
+
+After a short pause it lets a few calls through to see what happens. If one of them gets a proper answer, the breaker closes and everything carries on. If they all fail, it waits again for twice as long, up to a limit.
+
+Most of the work is in deciding what counts as a failure. A timeout does, and so does a server error. A wrong number or a refused payout doesn't, because the network was working well enough to tell us. If those counted, one shop uploading a list of bad numbers could stop payouts for everybody. A rejected password does count, even though it's a clear answer, because it's our password and every other call is about to fail in the same way.
+
+There are two ways for it to trip, since one rule doesn't fit both a busy afternoon and three in the morning. When there are plenty of calls, we look at what share of them failed over the last short while. When there are only a few, that share doesn't mean much, so we also trip after a run of failures with nothing good in between. If the network says that we're sending too much and asks us to come back later, we don't wait for either. We stop for as long as it asked.
+
+For a payout, a call stopped by the breaker is the third answer from earlier. Nothing was sent, so the money is still ours and we can try again later. That's a much better position than a timeout. We stop asking for statuses while the breaker is open too, since those calls would fail as well.
+
+Each connection has its own breaker, so trouble at one network has no effect on the others. Collecting and paying out are separate connections even on the same network, because one can be down while the other is fine. Each of our servers also keeps its own count in memory. They don't share it, and a restart forgets it, which costs us a few extra failed calls before the breaker opens again. We're fine with that, because sharing it would mean one more thing that has to be working before we can pay anyone.
+
+## Paid
+
+Our GHS 150 most likely had none of these problems. The network paid it in a few seconds, the ledger settled it, and the shop was told that it had been delivered.
+
+When it doesn't go that way, nearly every decision in this post comes back to what we know about the first request. If we know that it never left, we can send it again or give the money back. If we aren't sure, the money stays where it is and we ask the same network, with the same reference, until we are. It makes some payouts slow, and we think that's better than being quick and paying someone twice.
+
+Each time a payout changes, the shop gets a message about it. Those messages can be delayed, repeated or arrive out of order, and a shop that hears "delivered" before "in progress" has every reason to be confused. That's the next post.

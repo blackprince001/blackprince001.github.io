@@ -15,7 +15,6 @@
     "id": "payments",
     "title": "Payments",
     "description": "How money gets from a customer to a shop, and from a shop to a person.",
-    "posts": ["pay-to-paid", "ledger", "payouts", "payment-events"],
-    "unfinished": true
+    "posts": ["pay-to-paid", "ledger", "payouts", "payment-events"]
   }
 ]

@@ -1,0 +1,158 @@
+---
+title: "Payment events in the right order"
+publishDate: "Dec 30, 2026 11:03"
+tag: "Computer Systems"
+description: "How a shop hears about its payments, why the messages can arrive in the wrong order, and what each side does about it."
+draft: false
+---
+
+In [the last post](/blog/payouts), a payout went through several states before it was done, and each time we told the shop. The shop usually has a system of its own listening for this. It marks an invoice as paid, or lets the person know that their money is on the way. So what we send isn't only for reading. Something on the other side acts on it.
+
+These messages are called events, and for our payout of GHS 150 they look like this:
+
+```yaml
+- { id: evt-81c4, payout: payout-311, seq: 1, status: accepted }
+- { id: evt-90ab, payout: payout-311, seq: 2, status: sending }
+- { id: evt-a7d2, payout: payout-311, seq: 3, status: delivered }
+```
+
+If the second one gets held up and arrives after the third, a shop that saves whatever status came last will show a finished payout as still being sent. That's confusing, but it does little harm. The payout from the end of the last post is a worse one. We told the shop that it was refunded, and later that it had been delivered after all. If those two arrive the wrong way round, the shop ends up believing that it has its money back, and will probably pay the person again.
+
+This post is about how we keep events in order, where we've decided not to, and what the shop needs to do about that.
+
+## Saving the event with the change
+
+When a payout is delivered, we have to update it in our database and tell the shop. Those are two separate things, and we can crash between them. If we save first and then send, a crash in the middle means that the shop never hears. If we send first, we might tell the shop about a change that then fails to save.
+
+So we don't send anything at that point. We write the event down in a table called the outbox, in the same transaction as the change itself:
+
+```sql
+begin;
+
+update payouts set status = 'delivered'
+where id = :payout and status in ('held', 'sending');
+
+insert into outbox (id, shop, payout, seq, status)
+values (gen_random_uuid(), :shop, :payout, :seq, 'delivered');
+
+commit;
+```
+
+Either both are saved or neither is. A worker reads the table afterwards and does the sending, and if it crashes, the event is still there for the next one. We did the same thing in [the first post](/blog/pay-to-paid), when we saved a payment together with the job that would start it. This use of it has a name, the <PreviewLink title="transactional outbox" link="https://microservices.io/patterns/data/transactional-outbox.html" summary="Chris Richardson's description of the pattern: save the message in the same database transaction as the change it describes, and let a separate process send it." />.
+
+## Which events need an order
+
+It would be simple to send every event in the exact order it was saved. The trouble starts when one of them can't be sent. If there's only one line, everything behind that event has to wait, and a problem with one payout stops the news about everybody else's.
+
+We don't need that much order. In 1978 <PreviewLink title="Leslie Lamport" link="https://lamport.azurewebsites.net/pubs/time-clocks.pdf" image="../events/lamport.jpg" alt="Leslie Lamport" summary="A computer scientist whose paper from 1978, Time, Clocks, and the Ordering of Events in a Distributed System, is where much of our thinking about order in distributed systems comes from." /> pointed out that in a system with many computers, it often makes no sense to ask which of two events came first. What matters is whether one could have affected the other. A payout being delivered has to come after it was accepted. Whether it came before or after some other shop's payment makes no difference to anyone.
+
+Even one line for each shop would be too much, because a stuck payout would hold back all of that shop's other payouts. So the order we keep is within a single payout, or a single payment. Each one has its own events, numbered from 1.
+
+## Giving out the numbers
+
+The time on an event can't do this job. Our servers' clocks don't agree perfectly, and two changes that are close together could easily get times in the wrong order. Looking up the highest number so far and adding one doesn't work either, because two workers can look at the same moment and both get the same answer.
+
+We keep a counter for each payout and raise it as part of the same transaction:
+
+```sql
+insert into event_counters (shop, payout, last_seq)
+values (:shop, :payout, 1)
+on conflict (shop, payout) do update
+set last_seq = event_counters.last_seq + 1
+returning last_seq;
+```
+
+If two workers are changing the same payout, the second one waits here until the first has committed or given up, so the numbers follow the order in which the changes were really saved. If a transaction is rolled back, its number goes back with it, and the next event gets the same one. That's a difference from the usual auto-increment column in Postgres, which never takes a number back and leaves a hole each time something fails. We need the numbers to have no holes, because later on a hole is going to mean something.
+
+There's also a unique constraint on the payout and the number, in case some piece of code ever skips the counter.
+
+The cost is that two events for the same payout can't be saved at the same time. A payout has a handful of events in its whole life, so we never notice.
+
+## Sending them on
+
+The worker that publishes these events for our other services is called the relay. The obvious way to write it is to take the oldest events that haven't been sent, send them in turn, and give any that fail a time to try again.
+
+It goes wrong on the retry. Say that event 2 fails and is due again in a minute. The next time the relay looks for work, event 2 isn't due yet, so it doesn't come up, and event 3 is now the oldest one that does. It gets sent. Nothing in that query is wrong when you look at one pass on its own, which makes this an easy mistake to miss.
+
+<PaymentFigure figure="relay" label="Event 2 of a payout fails and has to be tried again" />
+
+What we do is find the first unsent event of each payout, and only then ask whether it's due:
+
+```sql
+with waiting as (
+  select id, retry_at,
+         row_number() over (partition by shop, payout order by seq) as place
+  from outbox
+  where sent_at is null and gave_up_at is null
+)
+select id from waiting
+where place = 1 and (retry_at is null or retry_at <= now());
+```
+
+The check on `retry_at` has to be outside. If it were inside, with the others, event 2 would be left out before the counting, and event 3 would become the first. This way event 3 doesn't come up until event 2 is dealt with. Payout B isn't affected, because it's counted separately.
+
+There can be more than one relay running, so they borrow events for a limited time, in the same way that workers borrow jobs in the first post. That leaves one case open. A relay can send an event and crash before it marks it as sent, and when its time runs out another relay will send it again. We can't prevent that, for the same reason that we can't tell a lost request from a lost reply. The event has the same id both times, so whoever receives it can tell.
+
+If an event still can't be sent after several tries, we have to choose between holding that payout's events forever and going on without it. We set the event aside, open an issue so that someone looks at it, and let event 3 through. The receiver gets 1 and then 3, and because our numbers never have holes of their own, it knows that something is missing.
+
+## The event that turns up late
+
+Shops get their events through webhooks, which are web requests from us to an address that the shop has given us. This is the first post's callback again, with us making the call this time. We sign each one with a secret that only we and the shop know, so that the shop can check that it came from us.
+
+A worker goes through the new events and creates a delivery for each address that wants them. It needs to know which events are new, and since every event also has a number in the overall log, it seems enough to remember the last one it read and ask for everything after it.
+
+That can miss events. An event gets its log number when it's written, but nobody else can see it until its transaction commits, and those don't happen in the same order. Event 41 can be written by a slow transaction while event 42 is written and committed by a quick one.
+
+<PaymentFigure figure="late" label="Event 41 is written first and becomes visible second" />
+
+The worker sees 42, remembers it, and from then on only looks past it. When 41 appears, it's behind the place the worker is reading from, and it's never picked up. The two are for different payouts, so the counter from before doesn't help. We had a version of this in [the ledger post](/blog/ledger), with entries that were stamped just before midnight and showed up just after.
+
+So the worker doesn't remember a place. Each event has a mark for whether it's been handled, and the worker looks for the ones without it:
+
+```sql
+select id from events
+where handled_at is null
+order by log_id
+limit 100
+for update skip locked;
+```
+
+It doesn't matter when 41 appears, because it won't have the mark. It costs us one more update for each event. The index only covers events that haven't been handled yet, so looking for new ones stays quick however long the log gets.
+
+## Telling the shop
+
+As long as everything goes through, a shop gets its events in the order that they were saved. When a delivery fails we try it again later. The longest we'd wait grows from a minute after the first failure to most of a day after the last few, and each wait is a random length up to that. When a shop's server has been down and comes back, this spreads the retries out so that they don't all land on it at once.<AutoNumberedSidenote>Adding randomness to retries is known as jitter. Marc Brooker's [post on the AWS blog](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) compares a few ways of doing it, and ours is the one he calls full jitter.</AutoNumberedSidenote>
+
+You might expect us to hold back the later events here, like the relay does. We decided against it. A shop's server can fail in ways that we have no control over. It might have a bug that rejects one particular event every single time, and with waits as long as ours, the shop would go a day without hearing that its payout was delivered, because of a "sending" event that nobody needs any more. So a delivery that's waiting to be retried doesn't hold up newer ones.
+
+This means that a shop will sometimes get an old event after a newer one. We say so in our documentation, and the number is on every event so that the shop can deal with it.
+
+If a delivery runs out of tries, we mark it as failed and open an issue. Once the shop has fixed its server, it can ask us to send it again, with the same id and number as before.
+
+## What the shop has to do
+
+Here is what happens to our refunded payout when event 3 is held up and event 4 overtakes it.
+
+<PaymentFigure figure="shop" label="A shop receives event 4 before event 3" />
+
+A shop that keeps the number next to the status can ignore anything older than what it already has. It takes one statement:
+
+```sql
+insert into payout_status (payout, seq, status)
+values (:payout, :seq, :status)
+on conflict (payout) do update
+set seq = excluded.seq, status = excluded.status
+where payout_status.seq < excluded.seq;
+```
+
+This takes care of repeats as well, because an event that comes a second time has a number that isn't higher than the one saved. It works because each event carries the whole status. If our events said things like "add GHS 150", the shop couldn't skip any of them, and it would have to put them back in order before using them.
+
+Some things should happen once for each event, like sending an email. For those the shop should save the event's id in the same transaction as the work, and skip any id that it already has. It's the idempotency key again, with the shop on the receiving end.
+
+Then there's the hole. A shop that has 1 and 2 and then receives 4 might be tempted to wait for 3. It shouldn't, because 3 may take hours, or need somebody to send it again. Event 4 already says how things stand now, so the shop can use it straight away. If it needs to be sure, it can ask us for the payout and get the status as it is at that moment. That's worth doing before anything that would be hard to undo, like paying someone a second time.
+
+## The end of the series
+
+That's the last of these posts. We started with someone tapping Pay, and followed the money into the ledger, back out to a person, and now the news of it to the shop.
+
+Looking back over the four, the same few ideas did most of the work. Give a request a key, so that a repeat can be recognised. Save things that belong together in one transaction. When you don't know what happened, keep asking, and don't tell anyone a guess. And for the cases where the software can't know the answer, make sure that a person finds out. None of these are new, and I've tried to say where they came from. Most of the time went into finding all the places where we needed them.

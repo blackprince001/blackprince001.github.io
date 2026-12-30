@@ -1,0 +1,260 @@
+---
+title: "What happens between Pay and Paid"
+publishDate: "Dec 30, 2026 11:00"
+tag: "Computer Systems"
+description: "The services behind a mobile money payment, the stages it goes through, and what each one does when something breaks."
+draft: false
+---
+
+If you've paid for anything with mobile money, you know how it goes. You tap Pay, a prompt shows up on your phone, you type your PIN, and after a few seconds the app says Paid. I've spent a good while building the systems that sit behind those few seconds, and in this post I want to walk through what they do, using a payment of GHS 200 to a shop as the example.
+
+## The services involved
+
+Four systems take part in a payment. We built three of them, and the fourth is the mobile network.
+
+Every payment comes in through the payment processor. It checks the request, works out the fee, checks the shop's limits and talks to the mobile network. It's also the one that tells the shop how things ended.
+
+The processor doesn't try to keep track of where each payment has got to. It hands that over to our flow engine, which takes the payment through its steps in order and remembers which ones are done.
+
+When there's money to record, the engine writes it to the ledger. Every movement goes in there as an entry, and when we want to know how much a shop has, that's where we look.
+
+Then there's the mobile network, which is the only one that can actually take money from the customer's wallet. We can ask it to, and then we wait to hear back.
+
+Here is the whole payment, with a row for each of them.
+
+<PaymentFigure figure="stages" label="The steps of one payment, with a row for each service" />
+
+The steps aren't drawn to scale. In real life nearly all of the time goes to the customer finding their phone and typing their PIN.
+
+You could put all of this in one program, and it would work for a while. We split it because the parts have very different jobs. The processor changes whenever a network changes its API. The ledger should hardly ever change. And the job in the middle, remembering where thousands of half-finished payments are, is hard enough that we wanted to solve it once and reuse it for payouts, refunds and everything else.
+
+## A payment is a list of stages
+
+The flow engine doesn't know what a mobile money payment is. All it knows is how to run a list of stages, so for each kind of payment we write that list down in a YAML file and call it a flow. This is a small one for our GHS 200:
+
+```yaml
+name: collect-payment
+variables:
+  business: {}
+  net: {}
+  fee: {}
+  wait:
+    default: 5m
+stages:
+  - create_account:
+      owner: "${business}"
+      name: main
+  - wait_event:
+      event: network.confirmed
+      timeout: "${wait}"
+      on_timeout: fail
+  - settle:
+      owner: "${business}"
+      asset: GHS/2
+      postings:
+        - from: { world: true }
+          to: { owner: "${business}", account: main }
+          amount: "${net}"
+        - from: { world: true }
+          to: { owner: platform, account: fees }
+          amount: "${fee}"
+```
+
+There are three stages. The first makes sure the shop has an account to receive the money. The second waits for the network to say the customer has paid, and gives up after five minutes. The third records the money in the ledger, with GHS 198 going to the shop and our fee of GHS 2 going to us. `world` is the ledger's name for anywhere outside our own books, which is where this money is coming from.
+
+The flows we run in production are longer, but they're written the same way. A payout is a different list that starts by holding the money, and a refund is another one. When we need a new kind of payment we can usually write a new file and leave the engine alone.
+
+Working in stages also makes failures easier to think about. If a payment stops, it stopped at a stage, and we can look up which one. We can also ask the same question about each stage: what happens if this gets interrupted, or runs twice? The rest of this post goes through the payment in order and answers that for each part.
+
+The engine itself is built on [Temporal](https://temporal.io), which gives us timers, retries and a saved history of every step. It also comes with a nice way to look at all of this. Here is one payment going through the flow above.
+
+<Figure
+  src="../pay-to-paid/timeline.png"
+  alt="Temporal timeline of the flow, lasting 14 seconds. CreateAccount runs at the start, a five minute timer stays open, network.confirmed arrives at 8 seconds, and SettleTransaction runs near the end with two attempts"
+  caption="One payment in our engine, as Temporal shows it."
+/>
+
+You can find the three stages in there: `CreateAccount` at the start, the striped bar with the five minute limit, and `SettleTransaction` near the end. Two things went wrong during this payment, and we'll get to both.
+
+## Accepting the payment
+
+Let's go back to the beginning. The customer taps Pay, and the app sends the request to our processor. Then their signal drops before our answer gets back to them.
+
+The app now has no idea whether we received the payment, so the sensible thing is to send it again. But we may already have the first one, and we need some way of knowing that this second request is the same payment and that the customer isn't buying a second thing. We can't tell from the details. Two payments of GHS 200 from the same number to the same shop could easily be two real purchases.
+
+So the app makes up a random value for each tap of the Pay button and sends it along with the request. A retry carries the same value, and a new purchase gets a new one. This is called an idempotency key, and we borrowed the idea from Stripe. Their API accepts one in an `Idempotency-Key` header, and [their post about it](https://stripe.com/blog/idempotency) from 2017 is still the best explanation I know of.<AutoNumberedSidenote>The word itself is older. An operation is idempotent if doing it several times has the same effect as doing it once, and the HTTP standard uses it to describe methods like PUT and DELETE. There's now [a draft standard](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) for the header too, which credits both Stripe's and PayPal's documentation.</AutoNumberedSidenote> Stripe saves its first response and sends that same response back on a retry. We keep the key on the payment and return the payment as it is now, so a retry can also tell the app that things have moved on.
+
+Looking up the key and saving a new payment if we don't find it works until the two requests arrive very close together. Try moving the second request around here. The times are stretched so you can see them.
+
+<PaymentFigure figure="twice" label="Two requests for the same payment, with and without a lock on the key" />
+
+If the second request looks before the first one has finished saving, there's nothing to find yet, and it goes on to save a second payment. So we lock the key before looking, and only one request can work on it at a time:
+
+```sql
+begin;
+
+-- false means another request has this key right now
+select pg_try_advisory_xact_lock(hashtext(:business), hashtext(:key));
+
+-- if this finds a payment, compare it with the request and stop here
+select * from payments where business = :business and key = :key;
+
+insert into payments (business, key, amount, status)
+values (:business, :key, :amount, 'accepted');
+
+insert into work (payment, due) values (:payment, now());
+
+commit;
+```
+
+There are two versions of this lock in Postgres. One waits until the lock is free, and the `try` version answers immediately. We use `try` because a request that waits keeps a database connection busy the whole time, and when a network is having a bad day we get a lot of retries at once. It's better to tell the app that the payment is in progress and let it ask again shortly.
+
+The lock only protects us while every piece of code remembers to take it, so the table also has a unique constraint on the business and the key. If something ever gets past the lock, Postgres refuses the second row, and we go back and return the first one.
+
+There's one more case, which is the same key arriving with a different amount. That's usually a bug in the app, where a key gets reused for the next purchase. If we returned the first payment, the app would believe the second purchase had gone through. So we compare the new request with the payment we saved, and if they don't match we refuse it and say why.
+
+The last insert in that transaction adds a job for a background worker, which will start the flow. It's in the same transaction so that we always get both. If we saved the payment first and crashed before adding the job, the payment would sit there with nothing to pick it up.
+
+## Checking the limit
+
+Each business has a limit on how much it can take in a day and in a month, and we have to check it before we accept anything. Say our shop has GHS 1,000 left for the day and two customers pay GHS 600 at the same moment. These are two real payments with two different keys, so the last section doesn't help. Each one reads the total, sees that there's room and goes ahead, and now the shop is over its limit.
+
+We keep the total in a row of its own and lock that row while we check it. This runs in the same transaction that saves the payment:
+
+```sql
+select used from daily_totals
+where business = :business and day = :day
+for update;
+
+-- stop here if used + :amount is over the limit
+
+update daily_totals set used = used + :amount
+where business = :business and day = :day;
+
+insert into reservations (payment, amount, day)
+values (:payment, :amount, :day);
+```
+
+The second payment waits at `for update` until the first one commits, and then it reads the new total, sees that only GHS 400 is left, and is refused.
+
+The total goes up when we accept the payment, before we know whether the customer will pay. If we waited until the money arrived, a shop could have any number of payments in progress that all looked fine on their own. It also means that a payment that fails has to give its share back, which is what the reservation is for. It records how much was taken and from which day, so a payment accepted at 23:59 that fails after midnight is given back to the right day. It can only be released once, so handling the same failure twice doesn't give the shop extra room.
+
+The cost of all this is that payments to the same shop have to go through one at a time. We can't avoid that, because the limit covers all of them together, so the thing to look after is how long each one holds the row. The mistake would be to ask the network for the money while still holding it.
+
+<PaymentFigure figure="queue" label="Twelve payments to one shop, with the network call outside or inside the lock" />
+
+When only the saving happens under the lock, the twelfth payment is done after 8 ms. With the call inside, it waits for the eleven calls ahead of it and takes 3.7 seconds.<AutoNumberedSidenote>Measured with our own code on a laptop, with a 300 ms pause in place of the network.</AutoNumberedSidenote> That's why accepting a payment and asking the network for it are two separate steps, with a job in between.
+
+## Picking up the job
+
+The jobs sit in a table, and several workers look through it for something to do. Two workers must not take the same job, and if a worker dies, its job has to become available again. We do both by letting a worker borrow a job for a limited time:
+
+```sql
+with next as (
+  select id from work
+  where status in ('due', 'claimed') and claimable_at <= now()
+  order by claimable_at
+  limit 1
+  for update skip locked
+)
+update work
+set status = 'claimed',
+    token = gen_random_uuid(),
+    claimable_at = now() + interval '30 seconds'
+from next where work.id = next.id
+returning work.id, work.token;
+```
+
+`skip locked` tells Postgres to pass over any row that another worker is looking at, so the workers spread out over the table and don't queue for the first row. Claiming a job pushes its `claimable_at` into the future. If the worker is still going when that time gets close, it asks for more. If it has died, the time passes and the job shows up again for someone else.
+
+The awkward case is a worker that hasn't died. It may have been frozen for a while, because the machine was overloaded or the connection hung, and it has no idea that its time ran out. When it wakes up it carries on as if the job were still its own. The token is there to catch this. Every claim gets a new one, and a worker has to show its token to change anything about the job.
+
+<PaymentFigure figure="lease" label="A worker freezes, its claim runs out, and a second worker takes the job" />
+
+The first worker here has a claim of two seconds and freezes for three. The second one keeps looking and gets the job as soon as the claim runs out. When the first one wakes up and tries to mark the job as done, its token no longer matches and it's refused.
+
+This protects our own tables, since every update can check the token. It can't protect the mobile network, which has never heard of our tokens. If the first worker had been about to ask for the money when it froze, it could still send that request after waking up, so the next step needs its own protection.
+
+## Asking the network
+
+The worker starts the flow in the engine first, and then asks the network to send the prompt to the customer's phone. The order matters here. If we sent the prompt first and crashed, the customer could approve a payment that has no flow waiting for it.
+
+Starting the flow twice is harmless, because the engine recognises the payment and returns the flow it already has. Asking the network twice could put two prompts on the customer's phone, and they might approve both. The difficulty is that a worker can crash, or lose its connection, after the request has left and before the answer comes back. From our side that looks exactly like a request that never arrived.
+
+So before every request, the worker saves a note saying that it's about to ask. When a worker picks up a job and finds a note with no result next to it, it knows an earlier request may have gone through, and it asks the network about our reference before doing anything else. If the network knows the payment, we carry on from there as if nothing had happened.
+
+If the network says it has never heard of it, we still don't send again straight away. The first request could be sitting in a queue on their side, not yet visible to the part of their system that answers questions. We wait, ask again, and only believe the answer once enough time has passed since the first attempt.
+
+Some networks can't answer that question at all. For those it depends on whether they recognise a repeat. If they treat a second request with the same reference as the same payment, sending again is safe and we do that. If they don't, we stop, and the payment is left for a person to look at, because sending it again could charge the customer twice.
+
+## Hearing back
+
+The network can tell us the result in two ways. It can call us, which is known as a callback, or we can ask it. We do both, because callbacks sometimes don't come, and asking about every payment every second would be a lot of requests, most of them about people who are still looking for their phones.
+
+A callback is only a web request that says a payment succeeded, and anyone who finds the address could send one. So we check that it came from the network, and where the network allows it, we go back and ask for the status ourselves before believing it.
+
+Then we save it, and only after that do we reply that we got it. If we replied first and crashed, the network would consider it delivered and we would have lost the answer. If saving fails we say so, so that the network can send it again.
+
+Because of those repeats, the same callback can come several times. We save a fingerprint of each one, so an exact copy is dropped. A callback can also come too early. The network can call back before it has finished answering our original request, so there's no payment with that reference on our side yet. We keep it and try again shortly, and by then the reference is usually there.
+
+Whichever way we hear first, that answer is recorded on the payment and passed on to the flow, and the ones that follow can't change it. If a later one disagrees, and says the customer paid after we were told they didn't, we don't ignore it. I'll come back to that one near the end.
+
+## Waiting for the customer
+
+All this time the flow has been at its second stage, and it might be there for a few minutes. During that time we could easily deploy a new version of the engine, which restarts the workers.
+
+This is the part Temporal helps with the most. Every time a step finishes, its result is saved to a history in a database. The worker running the flow doesn't keep anything important to itself, so any other worker can read the history and carry on. This is the history of the payment from the timeline above:
+
+<Figure
+  src="../pay-to-paid/history.png"
+  alt="Event history of the same payment: StartInstance, CreateAccount, RecordStage, the network.confirmed signal as event 14, RecordStage, SettleTransaction on attempt 2 with the outcome settled, RecordStage and FinalizeInstance"
+  caption="The same run as a list of events. The first three ran on one worker, and everything after the signal ran on another."
+/>
+
+The first thing that went wrong was that the worker crashed, five seconds in, while the flow was waiting. At eight seconds the network's answer came in, and since there was no worker running, it was just saved as event 14. Two seconds after that a new worker started.
+
+There's no saved position in the flow for the new worker to jump to. It runs the flow again from the first line. When the code asks to create the account, Temporal sees that the history already has a result for that step and hands it over, so no call is made. When the code starts waiting, the answer is already there as event 14. Then it gets to the settle stage, which has no result in the history, and from that point on it's doing real work.
+
+This only works if running the code again leads to the same steps in the same order. If the code read the clock, or picked a random number, the second run could take a different path from the one in the history, and Temporal would stop it. So the engine's code only decides what comes next, and anything that touches the outside world is a separate step whose result gets saved. The five minute limit works the same way. It's a timer that Temporal keeps in its database, so it goes on counting while no worker is running.
+
+It also affects how we change things. Someone might edit the YAML for a flow while a thousand payments are halfway through the old version. If those payments picked up the new file, the stages could stop matching their histories. So each payment takes a copy of its flow when it starts and keeps it until the end, and an edit only applies to payments that start after it.
+
+The restart cost us about five seconds, because Temporal gives the old worker some time to respond before handing its work to another one. For the customer that's a slightly slower payment.
+
+## Settling
+
+The last stage writes the money to the ledger. Both parts, the shop's GHS 198 and our GHS 2, go in as one entry, so we can never record one without the other.
+
+This call can fail in two different ways, and the engine treats them differently. If the ledger can't be reached, or has a problem of its own, trying again makes sense, so the engine waits a second and does that, with a longer wait after each attempt. If the ledger answers that the request is wrong, for example because the account doesn't exist, it will say the same thing every time. The engine stops there, and the flow is marked as failed with the stage and the reason.
+
+The second thing that went wrong with our payment is in between those two. The ledger saved the entry, and then the connection dropped before it could reply. All the engine saw was a failed call, so it tried again, and that's the 2 next to `SettleTransaction` in the timeline.
+
+This is the same problem we had with the app and its bad signal, and we solve it the same way, with a key. The ledger recognised the key on the second call and returned the entry it already had. The difference is in where the key comes from. The app could pick a random value because it was going to be around to send it again. A worker might crash and be replaced by another one that never saw that value. So the engine builds the key from the payment and the stage, which are both in the history, and any worker that picks up the payment will come up with the same one.
+
+Including the stage matters because a longer flow can write to the ledger more than once. With only the payment in the key, the second stage would look like a repeat of the first, and its money would never be recorded.
+
+## When the customer says yes too late
+
+Our flow gives up after five minutes. Now say the customer finds their phone after six, and the prompt is still on the screen. They type their PIN, and the network takes the GHS 200.
+
+By then the flow is over. This is one with a shorter limit of 15 seconds:
+
+<Figure
+  src="../pay-to-paid/late.png"
+  alt="Temporal timeline of a flow that failed after 15 seconds. CreateAccount runs at the start, the 15 second timer runs to the end, and there is no SettleTransaction"
+  caption="The same flow with nobody approving in time. The timer runs its full length and the settle stage never starts."
+/>
+
+When the network's yes arrives after that, the engine refuses it, because there's no flow left to receive it, and nothing is written to the ledger. That's what we want from the engine, but the customer has now paid and the shop has nothing. Waiting longer would make this less common, but it would also leave the shop and the customer hanging, and somebody could still approve just after the new limit.
+
+It's tempting to credit the shop as soon as we notice. But we already told the shop that this payment failed. They may have cancelled the order, or the customer may have tried again and paid for the same thing twice. We can't tell from the payment which of those happened.
+
+So when the processor is refused by a flow that has ended, it opens an issue for our operations team with the payment, the amounts and the network's reference. Somebody checks it with the network, and then asks for the money to go to the shop or back to the customer. A second person has to approve that, and the database itself won't accept the same person doing both. Once it's approved, it runs as a flow of its own, with the same stages, keys and history as everything else in this post.
+
+## Paid
+
+Most payments don't see any of this. The customer types their PIN, the flow finishes, and the processor marks the payment as settled and lets the shop know. The app has been [checking in with us](/blog/polling-backoff) since the customer tapped Pay, and the next time it asks, it gets to show Paid.
+
+Ours went through two workers and was sent to the ledger twice, and the shop still got its GHS 198 once. Nearly everything above comes from asking the same two questions at each stage, which are what happens if it runs twice, and what happens if we never hear back. The first one we could always answer with a key or a lock. The second one sometimes needs a person.
+
+I skipped over the ledger quite a bit. Nothing in our system is allowed to set a shop's balance. It only changes when an entry is added, and why we do it that way is what I want to write about next.

@@ -1,0 +1,163 @@
+---
+title: "A ledger you can trust"
+publishDate: "Dec 30, 2026 11:01"
+tag: "Computer Systems"
+description: "Why we don't keep a balance column, what we do instead, and what a ledger still can't tell you."
+draft: false
+---
+
+At the end of [the last post](/blog/pay-to-paid) a shop had been paid GHS 198 for a GHS 200 sale, and our fee was the other GHS 2. I said that nothing in our system is allowed to set the shop's balance. That sounds like a strange thing to be strict about, because a balance looks like the simplest thing a payment system has to store. This post is about why we don't treat it that way, and what our ledger does instead.
+
+## The balance column
+
+If you were building this for the first time, you'd probably give each shop a row with a `balance` on it. When money comes in you add to it, and when money goes out you take away from it.
+
+The first thing that goes wrong is two payouts at once. The shop has GHS 198, and two requests to pay out GHS 150 arrive together. Each one reads the balance, sees that there's enough, works out that GHS 48 will be left, and writes that down. Both payouts go through. GHS 300 has left an account that had GHS 198 in it, and the column says GHS 48, which looks perfectly normal.
+
+You can fix that by checking and subtracting in the same statement:
+
+```sql
+update shops set balance = balance - 15000
+where id = :shop and balance >= 15000;
+```
+
+The second payout now changes no rows, so we know to refuse it. If racing payouts were the only problem, we could keep the column and stop here.
+
+What the column can't do is explain itself. Sooner or later a shop calls to say that they should have GHS 1,250 and the app says GHS 1,100. All we have is the number 1,100. We could go through the payments table and try to add things up, but the payments and the balance are two separate records, written by different pieces of code, and if they disagree there's no way of telling which one is wrong. A refund that updated one and not the other, a script somebody ran last month, or a bug that was fixed long ago would all look the same.
+
+## An entry has two sides
+
+So we record the movements and let the balance follow from them. Each movement is an entry in the ledger, and an entry always says where the money came from as well as where it went. This is the payment from the last post:
+
+```yaml
+entry: 1
+key: payment-1042/settle
+lines:
+  - from: world
+    to: shop
+    amount: 19800   # GHS 198.00
+  - from: world
+    to: fees
+    amount: 200     # GHS 2.00
+```
+
+This is double-entry bookkeeping, and it's much older than computers. Merchants in Venice were already keeping their books this way when <PreviewLink title="Luca Pacioli" link="https://en.wikipedia.org/wiki/Luca_Pacioli" image="../ledger/pacioli.jpg" alt="Painting of Luca Pacioli in a friar's habit, teaching at a table" summary="An Italian mathematician and Franciscan friar who worked with Leonardo da Vinci. He's often called the father of accounting, because his book from 1494 was the first in print to explain double-entry bookkeeping." /> described the method in a printed book in 1494.
+
+The amounts are whole numbers of pesewas. A decimal like 0.1 can't be stored exactly as a floating point number, and small errors would build up over millions of entries.
+
+`world` stands for everything outside our books. Money that a customer pays us comes from there, and money that we pay out goes back there. It's the one account that's supposed to be below zero. After this entry it's at minus GHS 200, and that number means something, because it's how much has come in from outside and hasn't gone back out yet.
+
+Having two sides gives us a check that a column never could. Every entry takes from one account exactly what it adds to others, so if you add up every account, including `world`, you always get zero. If you ever don't, something has written to the books without going through the ledger.
+
+## Where the balance comes from
+
+You could work out a shop's balance by adding up all its lines each time somebody asks. That's fine for a hundred lines and slow for a million, and we need the balance for every payout. So the ledger does keep a running total for each account. The difference from the column we started with is in how it's allowed to change.
+
+Here is roughly what happens when the entry above is written:
+
+```sql
+begin;
+
+insert into entries (key) values ('payment-1042/settle');
+
+with moved (account, amount) as (
+  values ('world', -20000), ('shop', 19800), ('fees', 200)
+), updated as (
+  update totals t set balance = t.balance + m.amount
+  from moved m where t.account = m.account
+  returning t.account, m.amount, t.balance
+)
+insert into lines (entry, account, amount, balance_after)
+select currval('entries_id_seq'), account, amount, balance from updated;
+
+commit;
+```
+
+The lines and the totals change together or not at all. There's no request you can send to our ledger that changes a total on its own, so the only way to change a shop's balance is to add an entry that says why.
+
+It also means that the total can always be checked, because it has to match the lines:
+
+```sql
+select t.account, t.balance, sum(l.amount) as from_lines
+from totals t join lines l using (account)
+group by t.account, t.balance
+having t.balance <> sum(l.amount);
+```
+
+This should never return anything. If somebody goes into the database behind the ledger's back and changes an old line, even by one cedi, that account shows up here.
+
+That's what we'd want when the shop calls. We can list every line that led to GHS 1,100, each with the payment it came from, and either the shop spots something they'd forgotten or we find the line that shouldn't be there.
+
+## When the database goes down
+
+The case that worries people is a crash halfway through. Here are 600 payments for one shop, with the database stopped without warning in the middle of them.
+
+<PaymentFigure figure="plug" label="The database is stopped while 600 payments are being written" />
+
+When the database came back, 183 of the payments were in it.<AutoNumberedSidenote>This is from our own ledger, with sixteen payments being sent at any moment.</AutoNumberedSidenote> Only 182 of the callers had been told so. The remaining one had been saved, but the database went down before the answer got out, and as far as that caller knew it had failed.
+
+The callers did what our flow engine does, and kept sending the payments they hadn't heard about, each with the same key as before. Fifteen of those were new to the ledger and were written. The sixteenth was the one it already had, so it returned the existing entry. At the end there were 600 entries and the shop had GHS 118,800, which is 600 times 198. The totals matched the lines, and everything added up to zero.
+
+The key is saved in the same commit as the entry, and that's why this works. If they were saved separately, there would be a moment where the ledger had the entry and not the key, and a retry in that moment would be written twice. The ledger also remembers what was in the request. If the same key comes back with a different amount, it's refused, since one of the two must be a mistake.
+
+## Two payouts, one balance
+
+Now we can go back to the two payouts. This is what happens to them on the column and on the ledger. The times are stretched so that you can see the steps.
+
+<PaymentFigure figure="race" label="Two payouts of GHS 150 from an account with GHS 198" />
+
+Before it writes an entry that takes money from an account, the ledger locks that account's total, and keeps it locked until the entry is saved. The second payout has to wait, and by the time it can read the total, the first one has already gone. It sees GHS 48 and is refused.
+
+What matters is that the check happens inside the ledger, in the same transaction as the entry. Our wallet service doesn't look at the balance before asking for a payout, because whatever it read could be out of date by the time the request arrived. It asks, and the ledger says yes or no.
+
+An accepted payout doesn't leave the books straight away either. We still have to ask the network to pay it, and that can take a while or fail. So the first entry moves the GHS 150 from the shop's account to a holding account next to it. The shop can't spend it any more, but it hasn't gone anywhere yet. If the network confirms, a second entry moves it from the holding account to `world`. If the network says no, the first entry is reversed and the money goes back.
+
+This is also how we can show a shop how much is reserved without keeping track of it separately. It's the balance of the holding account.
+
+## What every payment has to wait for
+
+Locking has a cost. An entry holds its accounts until it's safely on disk, so any two entries that share an account have to go one after the other. You'd expect a very busy shop to be the slow case, since all its payments need the same total.
+
+It turns out that spreading the same payments over 200 shops makes no difference. Payments to different shops still wait for each other, because every one of them also touches `world`. Entries with no account in common go through about four times as fast.<AutoNumberedSidenote>About 420 entries a second on a laptop, against a little over 100 when they share `world`. Even the slower number is more than eight million entries a day.</AutoNumberedSidenote>
+
+That changes where to look when the ledger gets slow. More servers in front of the ledger wouldn't help, since they'd all be waiting for the same row. What helps is doing as little as possible while an entry is open, which is why nothing in there ever calls another service. After that, the usual answer is to split the shared account into several, say `world` 1 to 16, let each payment pick one, and add them up when somebody asks for the total.
+
+## Fixing a mistake
+
+Somebody will eventually credit the wrong shop, or type 50 in place of 5. The tempting fix is to correct the entry, and we don't allow that. If entries can be edited, the shop's statement from yesterday might not match the one from today, and we're back to a number that can't explain itself.
+
+What we do is add another entry that moves the money back. Both stay in the books, so anyone looking later can see what happened, who fixed it and when.
+
+A reversal is still a movement of money, so it goes through the same checks as the rest. Its key is built from the entry that it's reversing. If two people reverse the same entry at the same moment, one goes through and the other is told that it's already done.
+
+It can also be refused. Say a shop is credited GHS 50 by mistake and has spent GHS 30 of it by the time we try to reverse the credit. The ledger says there isn't enough money. That's right, because the only way to do it would be to take the account below zero without anyone having decided that. Someone has to speak to the shop first.
+
+## Asking about last Tuesday
+
+Since old lines never change, the ledger can tell us what any balance was at any time. Each line also records the balance right after it, so there's no need to add anything up:
+
+```sql
+select balance_after
+from lines join entries on entries.id = lines.entry
+where account = 'shop' and created_at < :moment
+order by entry desc
+limit 1;
+```
+
+Here are six entries, which include a mistake and one payout. Move the slider to see the books as they were after each one.
+
+<PaymentFigure figure="books" label="The balance of every account after each of six entries" />
+
+We use this at the end of each day. For every network we need the balance at midnight, so that finance can compare it with what the network says we have. The question of which day a payment belongs to is less obvious than it sounds. The network has one time for it, our processor has another, and the ledger has a third, and for a payment at 23:59:58 they might not agree on the date. If each report picked its own, the days would never add up.
+
+We use the ledger's time for everything, because the balance comes from there. The other times are shown next to it for information. We also don't close the day exactly at midnight. An entry gets its time when the ledger starts writing it, and nobody else can see it until it's saved, so one stamped just before midnight can show up just after. We wait a few minutes so that it's counted.
+
+## What the ledger can't tell you
+
+Look at the third entry in the figure again, where the shop got GHS 50 by mistake. The books added up to zero before it, after it, and after it was fixed. A ledger makes sure that money doesn't appear or disappear inside our books. It has no idea whether an entry should have been made in the first place, or whether the network really has the money we think it does.
+
+That's why finance does the comparison every day. Each entry for a network is matched with the payment that caused it, and anything left over is shown to a person. There might be an entry that no payment explains, or a payment that finished without an entry. We never add a line just to make the two sides agree, because it would hide the thing we were looking for.
+
+What the ledger gives us is somewhere to start. When two numbers disagree, we have every movement that led to ours, in order, and none of them have been touched since.
+
+A payout sits in a holding account until the network answers. That's easy when it answers. In the next post I'll follow this one from there, and look at what we do when the network goes quiet, and how we make sure that the person is only paid once.
